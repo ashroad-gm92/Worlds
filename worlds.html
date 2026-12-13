@@ -182,6 +182,7 @@ const GM_RULES = [
 ' "achievement": null | {"name":string,"what":string},',
 ' "summary": string (ONLY when SUMMARY REFRESH is YES: the story so far in under 200 words),',
 ' "facts": [string] (ONLY when SUMMARY REFRESH is YES: the consolidated fact list),',
+' "issue": string (optional: a problem YOU noticed, such as a contradiction with the facts, a rule you could not apply, or unclear instructions; leave out if none),',
 ' "ended": null | {"how":"death|victory|retired|other","note":string}',
 '}',
 'On the first turn of a world also include "title", "premise" and "character" as the request describes.'
@@ -255,15 +256,21 @@ function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return tr
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
 const DEFAULT_SETTINGS = {brain:'gemini', geminiKey:'', geminiModel:'gemini-2.5-flash', localUrl:'http://localhost:11434/v1', localModel:'', localKey:''};
-const DEFAULT_GLOBAL = {notes:[], titles:[], lessons:[], worldsEnded:0, lastExportAt:0, turnsSinceExport:0, endedSinceExport:0};
+function defaultGlobal(){ return {notes:[], titles:[], lessons:[], feedback:[], worldsEnded:0, lastExportAt:0, turnsSinceExport:0, endedSinceExport:0}; }
 
 let settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(KEYS.settings, {}));
 let index = lsGet(KEYS.index, []);
-let G = Object.assign({}, DEFAULT_GLOBAL, lsGet(KEYS.global, {}));
+let G = Object.assign(defaultGlobal(), lsGet(KEYS.global, {}));
 
 function saveSettings(){ lsSet(KEYS.settings, settings); }
 function saveGlobal(){ lsSet(KEYS.global, G); }
 function saveIndex(){ lsSet(KEYS.index, index); }
+function logFeedback(kind, text, ctx){
+  G.feedback = asArr(G.feedback);
+  G.feedback.push({id:uid(), at:Date.now(), kind:kind, text:norm(text).slice(0,600), world:(P&&P.w?P.w.title:''), turn:(P&&P.w?P.w.turns.length:null), ctx:ctx||null});
+  if(G.feedback.length>200) G.feedback = G.feedback.slice(-200);
+  saveGlobal();
+}
 
 function normalizeWorld(w){
   /* fill any missing fields so older saves keep working after updates */
@@ -329,13 +336,14 @@ function fetchTimeout(url, opts, ms){
 }
 function friendlyHttp(status, msg){
   const m = norm(msg);
+  const said = m ? ' Gemini said: '+m.slice(0,220) : '';
   if(status===400 && /api key/i.test(m)) return 'Gemini says the key is not valid. Check it in Settings.';
-  if(status===400) return 'Gemini rejected the request: '+m.slice(0,160);
-  if(status===401||status===403) return 'The key was refused ('+status+'). Check the key in Settings, or that this region and key are allowed.';
-  if(status===404) return 'That model name was not found. In Settings, tap "Find models" and pick one.';
-  if(status===429) return 'The free limit was reached. Wait a minute and tap Retry. If it keeps happening, the daily limit may be used up.';
+  if(status===400) return 'Gemini rejected the request (400).'+said;
+  if(status===401||status===403) return 'The key was refused ('+status+').'+said;
+  if(status===404) return 'Gemini could not use that model (404).'+said+' Try another model with "Find models".';
+  if(status===429) return 'The free limit was reached (429). Wait a minute and tap Retry. If it keeps happening, the daily limit may be used up.'+said;
   if(status>=500) return 'The AI service is busy ('+status+'). Tap Retry in a moment.';
-  return 'The AI returned an error ('+status+'). '+m.slice(0,160);
+  return 'The AI returned an error ('+status+').'+said;
 }
 async function callGemini(system, user){
   if(!settings.geminiKey) throw new AppErr('Add your Gemini key in Settings first.');
@@ -708,7 +716,7 @@ function viewSettings(){
   const fileIn = h('input',{type:'file',accept:'.json,application/json',hidden:true,on:{change:function(){ if(fileIn.files[0]) importFile(fileIn.files[0], backupMsg); fileIn.value=''; }}});
   const backupMsg = h('p',{class:'small muted',role:'status'});
   const erase = armButton(h('button',{class:'btn'}),'Erase all worlds and records','Tap again to erase everything',function(){
-    index.forEach(function(e){lsDel(KEYS.world(e.id));}); index=[]; saveIndex(); G=Object.assign({},DEFAULT_GLOBAL); saveGlobal(); backupMsg.textContent='Everything was erased from this device.'; render();
+    index.forEach(function(e){lsDel(KEYS.world(e.id));}); index=[]; saveIndex(); G=defaultGlobal(); saveGlobal(); backupMsg.textContent='Everything was erased from this device.'; render();
   });
 
   return h('div',{class:'wrap'},
@@ -730,10 +738,52 @@ function viewSettings(){
       h('div',{class:'row'}, h('button',{class:'btn primary',on:{click:exportAll}},'Export everything'), h('button',{class:'btn',on:{click:function(){fileIn.click();}}},'Import a file'), fileIn),
       h('button',{class:'btn quiet',on:{click:async function(){ const t=JSON.stringify(buildBackup()); if(await copyText(t)){backupMsg.textContent='Backup text copied.';}else{showTextSheet('Backup text',t);} }}},'Copy backup as text instead'),
       backupMsg),
+    h('div',{class:'field'}, h('h2',{text:'Feedback for the next update'}),
+      h('p',{class:'muted small',text:'Problems the app notices, problems the AI notices, and your own notes collect here. Export the file and send it to Claude to review.'}),
+      h('div',{class:'row'}, h('button',{class:'btn',on:{click:function(){openFeedbackSheet(false);}}},'Add a note'), h('button',{class:'btn primary',on:{click:exportFeedback}},'Export feedback file')),
+      feedbackList()),
     h('div',{class:'field'}, h('h2',{text:'Dice'}),
       h('p',{class:'muted small',text:'Every roll comes from your device\'s secure random generator and is made before the AI sees what you do. Each roll is saved with the turn. The AI cannot change it.'})),
     h('div',{class:'field'}, h('h2',{text:'Danger'}), erase)
   );
+}
+
+/* ---------- Feedback log ---------- */
+function openFeedbackSheet(withCtx){
+  const ta = h('textarea',{id:'fbtext',rows:5,placeholder:'What went wrong, or what should change? For example: the GM forgot that Old Tam was hurt.'});
+  const msg = h('p',{class:'small muted',role:'status'});
+  let close;
+  const save = h('button',{class:'btn primary',on:{click:function(){
+    const t = norm(ta.value); if(!t){ msg.textContent='Write a note first.'; return; }
+    let ctx = null;
+    if(withCtx && P && P.w.turns.length){ const lt=P.w.turns[P.w.turns.length-1]; ctx={action:lt.action, narration:lt.narration.slice(0,700), dice:lt.check?checkWords(lt.check):null}; }
+    logFeedback('manual', t, ctx); close();
+    toast('Saved to the feedback log','Export it from Settings when you want a review.');
+    if(!P && UI.tab==='settings') render();
+  }}},'Save note');
+  close = openSheet('Report a problem or idea', [h('p',{class:'muted small',text:withCtx?'The last turn is attached automatically.':'Saved on this device.'}), ta, h('div',{class:'row'},save), msg]);
+}
+function exportFeedback(){
+  const worlds = index.map(function(e){
+    const w = loadWorld(e.id); if(!w) return null;
+    const tally = {}; w.turns.forEach(function(t){ if(t.check) tally[t.check.outcome]=(tally[t.check.outcome]||0)+1; });
+    return {title:w.title, genres:w.genres, hiddenDifficulty:w.difficulty, turns:w.turns.length, ended:w.ended?w.ended.how:null, diceOutcomes:tally, achievements:w.achievements.length};
+  }).filter(Boolean);
+  const data = {app:'worlds', kind:'feedback', appVersion:BACKUP_VERSION, exportedAt:new Date().toISOString(), brain:settings.brain,
+    model:settings.brain==='gemini'?settings.geminiModel:settings.localModel, worlds:worlds, learnedNotes:G.notes, entries:G.feedback};
+  download('worlds-feedback-'+today()+'.json', JSON.stringify(data,null,1));
+  toast('Feedback file created','Upload it to Claude for review.');
+}
+function feedbackList(){
+  const kindLabel = {auto:'App', ai:'AI', manual:'You'};
+  return h('details',{}, h('summary',{text:'Feedback log ('+G.feedback.length+')'}), h('div',{class:'body'},
+    G.feedback.length ? G.feedback.slice().reverse().slice(0,60).map(function(f){
+      return h('div',{class:'card'},
+        h('span',{class:'muted small',text:kindLabel[f.kind]+' · '+ago(f.at)+(f.world?' · '+f.world:'')+(f.turn!=null?' · turn '+f.turn:'')}),
+        h('span',{text:f.text}),
+        h('div',{class:'row'}, h('button',{class:'btn quiet',on:{click:function(){ G.feedback = G.feedback.filter(function(x){return x.id!==f.id;}); saveGlobal(); render(); }}},'Remove')));
+    }) : h('p',{class:'muted',text:'Nothing yet.'}),
+    G.feedback.length ? armButton(h('button',{class:'btn'}),'Clear the whole log','Tap again to clear',function(){ G.feedback=[]; saveGlobal(); render(); }) : null));
 }
 
 /* ---------- Backup ---------- */
@@ -744,6 +794,7 @@ function buildBackup(){
 function migrateBackup(b){
   if(!b || typeof b!=='object') throw new Error('That file is not a Worlds backup.');
   if(b.app!=='worlds') throw new Error('That file is not a Worlds backup.');
+  if(b.kind==='feedback') throw new Error('That is a feedback file, not a backup. Send it to Claude for review.');
   const v = b.version||0;
   if(v>BACKUP_VERSION) throw new Error('This backup comes from a newer version of the app. Update the app first.');
   /* future versions: convert older shapes here, step by step */
@@ -770,7 +821,7 @@ function importFile(file, msgEl){
         saveWorld(Object.assign(normalizeWorld(w),{updatedAt:w.updatedAt||Date.now()}));
       });
       if(b.global){
-        ['notes','titles','lessons'].forEach(function(k){
+        ['notes','titles','lessons','feedback'].forEach(function(k){
           asArr(b.global[k]).forEach(function(item){ if(!G[k].some(function(x){return JSON.stringify(x)===JSON.stringify(item);})) G[k].push(item); });
         });
         G.worldsEnded = Math.max(G.worldsEnded, b.global.worldsEnded||0);
@@ -856,6 +907,7 @@ async function runOpening(){
     if(!norm(r.narration)) throw new AppErr('The AI reply had no story text. Tap Retry.');
     const t = {n:0, action:'', narration:norm(r.narration), check:null, at:Date.now()};
     const out = applyUpdate(w, r, true);
+    if(norm(r.issue)) logFeedback('ai', r.issue, null);
     w.turns.push(t); w.sinceSummary = 0;
     saveWorld(w);
     P.title.textContent = w.title; P.when.textContent = w.when;
@@ -864,6 +916,7 @@ async function runOpening(){
     announce(out);
   }catch(e){
     setBusy(false);
+    logFeedback('auto','Problem while starting a world: '+(e&&e.message||'unknown'),null);
     P.log.append(errorNode(e instanceof AppErr?e.message:'Something went wrong. Tap Retry.', runOpening)); toBottom();
   }
 }
@@ -887,6 +940,7 @@ async function runTurn(action){
     if(reply.check && typeof reply.check==='object'){
       check = resolveCheck(w, reply.check, r);
       if(reply.claimed_outcome !== check.outcome){
+        logFeedback('auto','Dice mismatch: the AI claimed "'+reply.claimed_outcome+'" but the dice gave "'+check.outcome+'" ('+checkWords(check)+'). The story was rewritten.',{action:action});
         const first = reply;
         const again = await askJSON(sys, turnPrompt(w,action,r,{claimed:String(reply.claimed_outcome),outcome:check.outcome,trait:check.trait,skill:check.skill,difficulty:check.difficulty}));
         reply = again; reply.check = first.check; reply.claimed_outcome = check.outcome;
@@ -895,6 +949,7 @@ async function runTurn(action){
     if(!norm(reply.narration)) throw new AppErr('The AI reply had no story text. Tap Retry.');
     const t = {n:w.turns.length, action:action, narration:norm(reply.narration), check:check, at:Date.now()};
     const out = applyUpdate(w, reply, false);
+    if(norm(reply.issue)) logFeedback('ai', reply.issue, {action:action});
     w.turns.push(t); w.sinceSummary = (w.sinceSummary||0)+1;
     if(norm(reply.summary)) w.sinceSummary = 0;
     G.turnsSinceExport++; saveGlobal();
@@ -906,6 +961,7 @@ async function runTurn(action){
     announce(out); toBottom();
   }catch(e){
     setBusy(false);
+    logFeedback('auto','Problem on a turn: '+(e&&e.message||'unknown'),{action:action});
     you.remove(); P.input.value = action; P.input.dispatchEvent(new Event('input'));
     P.log.append(errorNode(e instanceof AppErr?e.message:'Something went wrong. Tap Retry.', function(){ runTurn(action); })); toBottom();
   }
@@ -988,6 +1044,7 @@ function showMenu(){
   const endBtn = armButton(h('button',{class:'btn'}),'End this world','Tap again to end it',function(){ close(); w.ended={how:'retired',note:'You ended this world.',turn:w.turns.length}; saveWorld(w); showEnd(); });
   const delBtn = armButton(h('button',{class:'btn'}),'Delete this world','Tap again to delete it',function(){ close(); const id=w.id; deleteWorld(id); closePlay(); });
   close = openSheet('World', h('div',{class:'field'},
+    item('Report a problem or idea', function(){ openFeedbackSheet(true); }),
     item('Copy a summary for a chat', async function(){ const t=chatSummary(w); if(await copyText(t)) toast('Summary copied','Paste it into a chat to discuss this world.'); else showTextSheet('Summary',t); }),
     item('Export this world as a file', function(){ download('world-'+slug(w.title)+'-'+today()+'.json', JSON.stringify({app:'worlds',version:BACKUP_VERSION,kind:'world',exportedAt:new Date().toISOString(),world:w})); }),
     w.ended ? null : endBtn,
