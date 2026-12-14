@@ -1222,17 +1222,17 @@ function viewSettings(){
     ],
     h('div',{class:'field'}, h('h2',{text:'Backup'}),
       h('p',{class:'muted small',text:'Worlds are saved in this browser only, tied to this exact web address. Export a file now and then. Import it on any device to continue there.'}),
-      h('div',{class:'row'}, h('button',{class:'btn primary',on:{click:exportAll}},'Export everything'), h('button',{class:'btn',on:{click:function(){fileIn.click();}}},'Import a file'), fileIn),
+      h('div',{class:'row'}, h('button',{class:'btn primary',on:{click:exportAll}},'Export everything (backup + feedback, one file)'), h('button',{class:'btn',on:{click:function(){fileIn.click();}}},'Import a file'), fileIn),
       h('button',{class:'btn quiet',on:{click:async function(){ const t=JSON.stringify(buildBackup()); if(await copyText(t)){backupMsg.textContent='Backup text copied.';}else{showTextSheet('Backup text',t);} }}},'Copy backup as text instead'),
       backupMsg),
     h('div',{class:'field'}, h('h2',{text:'Feedback for the next update'}),
-      h('p',{class:'muted small',text:'Problems the app notices, problems the AI notices, and your own notes collect here. Export the file and send it to Claude to review.'}),
-      h('div',{class:'row'}, h('button',{class:'btn',on:{click:function(){openFeedbackSheet(false);}}},'Add a note'), h('button',{class:'btn primary',on:{click:function(){exportReview();}}},'Export for review (one file)'), h('button',{class:'btn',on:{click:exportFeedback}},'Feedback only')),
+      h('p',{class:'muted small',text:'Problems the app notices, problems the AI notices, and your own notes collect here. They are saved inside Export everything.'}),
+      h('div',{class:'row'}, h('button',{class:'btn',on:{click:function(){openFeedbackSheet(false);}}},'Add a note'), ),
       feedbackList()),
     h('div',{class:'field'}, h('h2',{text:'Dice'}),
       h('p',{class:'muted small',text:'Every roll comes from your device\'s secure random generator and is made before the AI sees what you do. Each roll is saved with the turn. The AI cannot change it.'})),
     h('div',{class:'field'}, h('h2',{text:'Danger'}), erase),
-    h('p',{class:'muted small',text:'I.W.S version 2.1 (14 Dec)'})
+    h('p',{class:'muted small',text:'I.W.S version 2.2 (14 Dec)'})
   );
 }
 
@@ -1300,9 +1300,9 @@ function migrateBackup(b){
   return b;
 }
 function exportAll(){
-  download('iws-backup-'+today()+'.json', JSON.stringify(buildBackup()));
+  download('iws-everything-'+today()+'.json', JSON.stringify({app:'worlds', kind:'review', version:BACKUP_VERSION, exportedAt:new Date().toISOString(), feedback:feedbackData(), backup:buildBackup()}));
   G.lastExportAt=Date.now(); G.turnsSinceExport=0; G.endedSinceExport=0; saveGlobal();
-  toast('Backup file created','Check your downloads. Keep it somewhere safe.');
+  toast('File created','This one file is your backup and also what you send to Claude for review.');
   if(UI.tab==='worlds') render();
 }
 function importFile(file, msgEl){
@@ -1643,7 +1643,6 @@ function showMenu(){
     item('Text size: '+sizeName[settings.textSize]+' (tap to change)', function(){ settings.textSize = sizes[(sizes.indexOf(settings.textSize)+1)%3]; saveSettings(); applyLook(); }),
     item('Report a problem or idea', function(){ openFeedbackSheet(true); }),
     item('Copy a summary for a chat', async function(){ const t=chatSummary(w); if(await copyText(t)) toast('Summary copied','Paste it into a chat to discuss this world.'); else showTextSheet('Summary',t); }),
-    item('Export for review (this world + feedback)', function(){ exportReview(w.id); }),
     item('Export this world as a file', function(){ download('iws-world-'+slug(w.title)+'-'+today()+'.json', JSON.stringify({app:'worlds',version:BACKUP_VERSION,kind:'world',exportedAt:new Date().toISOString(),world:w})); }),
     w.ended ? null : endBtn,
     delBtn));
