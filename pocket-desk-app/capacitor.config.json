@@ -1,0 +1,6 @@
+{
+  "appId": "app.pocketdesk.personal",
+  "appName": "Pocket Desk",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_countdown_desc">Time left until your next countdown</string>
+    <string name="widget_checklist_desc">Open items from your latest list</string>
+    <string name="widget_screentime_desc">Phone screen time today</string>
+</resources>

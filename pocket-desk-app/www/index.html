@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e171e">
+<title>Pocket Desk</title>
+<meta name="claude:search" content="An offline personal productivity app with folders, checklists, notes, long countdown timers that run for years, and a quick daily journal. Everything is stored in the browser on the device. Clean, calm interface with light and dark themes. Similar to a notes and to-do app combined with a countdown tracker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column, three tabs (Library, Countdowns, Journal). Boldness lives in the countdown numerals; everything else stays quiet. */
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --ink:#13202b; --muted:#5d6e7b; --line:#d9e1e7;
+  --accent:#0e6a7c; --accent-ink:#ffffff; --accent-soft:#dff0f3; --danger:#b3261e;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e171e; --surface:#16232d; --ink:#e6eef3; --muted:#93a5b2; --line:#25363f;
+  --accent:#5cc4d4; --accent-ink:#06222a; --accent-soft:#16363e; --danger:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e171e; --surface:#16232d; --ink:#e6eef3; --muted:#93a5b2; --line:#25363f;
+  --accent:#5cc4d4; --accent-ink:#06222a; --accent-soft:#16363e; --danger:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);
+  padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:720px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+header.top h1{font:600 28px/1.15 var(--display);margin:0;flex:1;min-width:0;text-wrap:balance}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;min-height:40px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.dash{border-style:dashed;color:var(--muted)}
+.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;font-size:16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;min-width:0;display:block;width:100%}
+button.card:hover{border-color:var(--accent)}
+.card h3{margin:2px 0 4px;font:600 17px/1.3 var(--display);overflow-wrap:anywhere}
+.card p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 6px;font-weight:600}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font:600 18px var(--display);margin-bottom:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));z-index:5}
+nav.tabs div{display:flex;gap:6px;max-width:720px;margin:0 auto}
+.tab{flex:1;border:0;background:transparent;border-radius:8px;padding:10px 4px;min-height:44px;color:var(--muted);font-weight:600;border-top:3px solid transparent}
+.tab[aria-current="page"]{color:var(--accent);border-top-color:var(--accent);background:var(--accent-soft)}
+/* overlays */
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+.overlay .inner{max-width:720px;margin:0 auto}
+.edbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.edbar .sp{flex:1;color:var(--muted);font-size:13px}
+.etitle{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;font:600 26px/1.3 var(--display);padding:6px 0;margin-bottom:10px;outline:none}
+.etitle:focus{border-bottom-color:var(--accent)}
+.field{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;font-size:16px}
+textarea.field{min-height:46vh;resize:vertical;line-height:1.6}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.row input.rt{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:6px 0;outline:none}
+.row.done input.rt{color:var(--muted);text-decoration:line-through}
+.box{flex:none;width:26px;height:26px;border:2px solid var(--muted);border-radius:6px;background:transparent;display:grid;place-items:center;padding:0}
+.row.done .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.x{flex:none;border:0;background:transparent;color:var(--muted);font-size:20px;width:36px;height:36px}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;min-width:0}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(5,12,18,.55);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--surface);width:100%;max-width:720px;max-height:88%;overflow-y:auto;border-radius:14px 14px 0 0;
+  padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.panel h2{margin:0 0 6px;font:600 22px var(--display)}
+.panel .opts{display:grid;gap:8px;margin-top:8px}
+.panel .opts .btn{text-align:left;padding:12px 14px}
+.panel .opts small{display:block;color:var(--muted)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+/* countdowns */
+.timer{margin-bottom:12px}
+.timer .top{display:flex;gap:8px;align-items:flex-start}
+.timer h3{flex:1;min-width:0}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+@media (min-width:440px){.units{grid-template-columns:repeat(6,1fr)}}
+.u{background:var(--bg);border-radius:8px;padding:8px 4px;text-align:center}
+.u b{display:block;font:600 28px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--accent)}
+.u span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
+.passed .u b{color:var(--muted)}
+/* journal */
+.jbox{margin-bottom:18px}
+.jbox textarea{min-height:110px;resize:vertical}
+.jbox .bt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.day{font:600 13px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+.entry{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.entry time{flex:none;width:64px;font:13px var(--mono);color:var(--accent);padding-top:2px}
+.entry div{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wl{font:600 13px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+.big{font:600 32px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--accent)}
+.bars{display:flex;gap:6px;align-items:flex-end;margin-top:12px}
+.bc{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.bw{height:64px;display:flex;align-items:flex-end;background:var(--bg);border-radius:4px;margin-bottom:4px}
+.bw i{display:block;width:100%;background:var(--accent);border-radius:4px;opacity:.45}
+.bc:last-child .bw i{opacity:1}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);
+  padding:8px 14px;border-radius:8px;z-index:40;font-size:14px;max-width:90%}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+</head><body style="margin:0">
+<div class="app">
+  <header class="top">
+    <h1 id="title">Library</h1>
+    <button class="btn ghost" data-act="backup">Backup</button>
+    <button class="btn primary" id="add" data-act="add" aria-label="Add new">+ New</button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabs" aria-label="Sections"><div>
+  <button class="tab" data-act="tab" data-tab="today">Today</button>
+  <button class="tab" data-act="tab" data-tab="library">Library</button>
+  <button class="tab" data-act="tab" data-tab="timers">Countdowns</button>
+  <button class="tab" data-act="tab" data-tab="journal">Journal</button>
+</div></nav>
+<div id="editor" class="overlay" hidden></div>
+<div id="sheet" class="sheet" hidden><div class="panel" id="panel"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
+const KEY='pocket-desk-v1';
+const DB=(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?window.Capacitor.registerPlugin('DeskBridge'):null;
+function pushWidgets(){
+  if(!DB)return;
+  try{
+    const now=Date.now(),up=db.timers.filter(t=>t.target>now).sort((a,b)=>a.target-b.target)[0]||[...db.timers].sort((a,b)=>b.target-a.target)[0];
+    const l=db.items.filter(i=>i.type==='list').sort((a,b)=>b.updated-a.updated)[0];
+    DB.saveWidgetData({json:JSON.stringify({
+      timer:up?{title:up.title,target:up.target}:null,
+      list:l?{title:l.title,rows:l.rows.filter(r=>!r.done).slice(0,5).map(r=>r.text),total:l.rows.length,done:l.rows.filter(r=>r.done).length}:null
+    })}).catch(()=>{});
+  }catch(e){}
+}
+const pad=n=>String(n).padStart(2,'0');
+const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+const fmtTime=t=>new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.items)return d}}catch(e){}return null}
+function seed(){
+  const f=uid(),now=Date.now(),t=new Date();
+  return {v:1,folders:[{id:f,name:'Home'}],items:[
+    {id:uid(),type:'list',title:'Groceries (example)',folder:f,updated:now,rows:[{id:uid(),text:'Rice',done:false},{id:uid(),text:'Lentils',done:true},{id:uid(),text:'Tea',done:false}]},
+    {id:uid(),type:'note',title:'Welcome (example)',folder:null,updated:now,body:'Everything here is stored on this device and works without a connection.\n\nUse + New to add folders, lists and notes. Delete these examples whenever you like.'}
+  ],timers:[{id:uid(),title:'Example: five years from today',target:new Date(t.getFullYear()+5,t.getMonth(),t.getDate(),9,0,0).getTime(),created:now}],journal:[]};
+}
+let db=load()||seed();
+db.usage=db.usage||{};db.goal=db.goal||0;
+Object.keys(db.usage).sort().slice(0,-60).forEach(k=>delete db.usage[k]);
+const NAMES={today:'Today',library:'Library',timers:'Countdowns',journal:'Journal'};
+const dayKey=d=>{d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const fmtDur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m ${s%60}s`:`${s}s`};
+let usageN=0;
+let ui={tab:'today',folder:'all',q:'',open:null,draft:''};
+let saveT=0,warned=false,armed=null,armT=0,toastT=0;
+function save(){pushWidgets();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(!warned){warned=true;toast('Could not save in this browser. Use Backup to keep a copy.')}}}
+function persist(){clearTimeout(saveT);saveT=setTimeout(save,250)}
+addEventListener('pagehide',save);
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+const folderName=id=>{const f=db.folders.find(x=>x.id===id);return f?f.name:''};
+const getItem=id=>db.items.find(x=>x.id===id);
+
+/* ---------- date maths for multi-year countdowns ---------- */
+function addYM(a,y,m){
+  const base=new Date(a.getFullYear()+y,a.getMonth()+m,1);
+  const dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  return new Date(base.getFullYear(),base.getMonth(),Math.min(a.getDate(),dim),a.getHours(),a.getMinutes(),a.getSeconds());
+}
+function breakdown(a,b){
+  let y=b.getFullYear()-a.getFullYear();
+  while(y>0&&addYM(a,y,0)>b)y--;
+  let m=0;while(m<11&&addYM(a,y,m+1)<=b)m++;
+  let rest=Math.max(0,b-addYM(a,y,m));
+  const d=Math.floor(rest/864e5);rest-=d*864e5;
+  const h=Math.floor(rest/36e5);rest-=h*36e5;
+  const mi=Math.floor(rest/6e4);rest-=mi*6e4;
+  return {y,m,d,h,mi,s:Math.floor(rest/1000)};
+}
+
+/* ---------- views ---------- */
+function render(){
+  $('#title').textContent=NAMES[ui.tab];
+  $('#add').hidden=ui.tab==='journal'||ui.tab==='today';
+  $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===ui.tab?'page':'false'));
+  $('#view').innerHTML=ui.tab==='today'?todayHTML():ui.tab==='library'?libraryHTML():ui.tab==='timers'?timersHTML():journalHTML();
+  if(ui.tab==='timers'||ui.tab==='today')tick();
+  if(ui.tab==='today'){stTick();fetchUsage()}
+}
+function libraryHTML(){
+  const chip=(k,l)=>`<button class="chip" data-act="folder" data-f="${esc(k)}" aria-pressed="${ui.folder===k}">${esc(l)}</button>`;
+  const opts=db.folders.map(f=>chip(f.id,f.name)).join('');
+  const edit=db.folders.some(f=>f.id===ui.folder)?`<div class="hint"><button class="btn sm" data-act="edit-folder">Rename or delete this folder</button></div>`:'';
+  return `<div class="chips">${chip('all','All')}${chip('none','Unfiled')}${opts}<button class="chip dash" data-act="new-folder">+ Folder</button></div>
+  <input class="search" id="q" type="search" placeholder="Search notes and lists" value="${esc(ui.q)}" aria-label="Search">
+  <div id="grid" class="grid">${gridHTML()}</div>${edit}`;
+}
+function gridHTML(){
+  const q=ui.q.trim().toLowerCase();
+  let items=db.items.filter(i=>ui.folder==='all'||(ui.folder==='none'?!i.folder:i.folder===ui.folder));
+  if(q)items=items.filter(i=>(i.title+' '+(i.body||'')+' '+(i.rows||[]).map(r=>r.text).join(' ')).toLowerCase().includes(q));
+  items.sort((a,b)=>b.updated-a.updated);
+  if(!items.length)return `<div class="empty" style="grid-column:1/-1"><strong>${q?'Nothing found':'Nothing here yet'}</strong>${q?'Try another word.':'Tap + New to add a list or a note.'}</div>`;
+  return items.map(i=>{
+    const prev=i.type==='list'?`${i.rows.filter(r=>r.done).length} of ${i.rows.length} done`:(i.body||'').replace(/\s+/g,' ').slice(0,90)||'Empty note';
+    const fn=i.folder?folderName(i.folder):'';
+    return `<button class="card" data-act="open" data-id="${i.id}"><div class="meta"><span class="tag">${i.type==='list'?'List':'Note'}</span>${fn?`<span>${esc(fn)}</span>`:''}<span>${fmtDate(i.updated)}</span></div><h3>${esc(i.title||'Untitled')}</h3><p>${esc(prev)}</p></button>`;
+  }).join('');
+}
+function timersHTML(){
+  if(!db.timers.length)return `<div class="empty"><strong>No countdowns yet</strong>Track a date years away, down to the second. Tap + New.</div>`;
+  const ts=[...db.timers].sort((a,b)=>a.target-b.target);
+  return ts.map(t=>`<article class="card timer" id="t-${t.id}" data-t="${t.id}">
+    <div class="top"><h3>${esc(t.title)}</h3><button class="btn sm" data-act="del" data-kind="timer" data-id="${t.id}">Delete</button></div>
+    <div class="units">${['y:Years','m:Months','d:Days','h:Hours','mi:Min','s:Sec'].map(u=>{const [k,l]=u.split(':');return `<div class="u"><b data-u="${k}">0</b><span>${l}</span></div>`}).join('')}</div>
+    <div class="bar"><i data-bar></i></div>
+    <div class="sub"><span data-state></span><span>${fmtDate(t.target)}, ${fmtTime(t.target)}</span></div></article>`).join('');
+}
+function tick(){
+  const now=new Date();
+  $$('[data-t]').forEach(el=>{
+    const t=db.timers.find(x=>x.id===el.dataset.t);if(!t)return;
+    const target=new Date(t.target),past=target<=now;
+    const b=past?breakdown(target,now):breakdown(now,target);
+    for(const k in b){const n=el.querySelector(`[data-u="${k}"]`);const v=(k==='h'||k==='mi'||k==='s')?pad(b[k]):String(b[k]);if(n&&n.textContent!==v)n.textContent=v}
+    const total=Math.floor(Math.abs(target-now)/864e5);
+    const pct=past?100:Math.max(0,Math.min(100,(now-t.created)/(t.target-t.created)*100));
+    el.querySelector('[data-bar]').style.width=pct.toFixed(2)+'%';
+    el.querySelector('[data-state]').textContent=past?`Reached. ${total.toLocaleString()} days ago`:`${total.toLocaleString()} days left, ${pct.toFixed(1)}% elapsed`;
+    el.classList.toggle('passed',past);
+  });
+}
+setInterval(()=>{
+  if(ui.tab==='timers'||ui.tab==='today')tick();
+  if(document.visibilityState==='visible'&&!DB){
+    const u=db.usage[dayKey()]||(db.usage[dayKey()]={});u[ui.tab]=(u[ui.tab]||0)+1;
+    if(++usageN%15===0)persist();
+    if(ui.tab==='today')stTick();
+  }
+},1000);
+function stTick(){
+  const el=$('#st-now');if(!el)return;
+  const s=sum(db.usage[dayKey()]),g=db.goal*60;
+  el.textContent=fmtDur(s);
+  const b=$('#st-bar'),m=$('#st-msg');
+  if(b)b.style.width=(g?Math.min(100,s/g*100):0)+'%';
+  if(m)m.textContent=g?(s>=g?'Goal reached. Time to step away.':fmtDur(g-s)+' left of your '+db.goal+' minute goal'):'Set a daily goal to see progress.';
+}
+function timerCard(t){
+  return `<article class="card timer" data-t="${t.id}"><h3>${esc(t.title)}</h3>
+    <div class="units">${['y:Years','m:Months','d:Days','h:Hours','mi:Min','s:Sec'].map(u=>{const [k,l]=u.split(':');return `<div class="u"><b data-u="${k}">0</b><span>${l}</span></div>`}).join('')}</div>
+    <div class="bar"><i data-bar></i></div><div class="sub"><span data-state></span><span>${fmtDate(t.target)}</span></div></article>`;
+}
+function phoneInner(){
+  const p=ui.phone,h='<div class="wl">Phone screen time</div>';
+  if(!p)return h+'<div class="card"><p class="hint" style="margin:0">Loading</p></div>';
+  if(!p.granted)return h+`<div class="card"><p style="margin:0 0 8px">Allow usage access once to see how long you use your phone.</p><button class="btn primary" data-act="grant">Allow usage access</button><p class="hint">Android settings will open. Find Pocket Desk, switch it on, then come back.</p></div>`;
+  const days=p.days||[],today=days.length?days[days.length-1].sec:0,g=db.goal*60,mx=Math.max(3600,g,...days.map(d=>d.sec));
+  return h+`<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="big">${esc(fmtDur(today))}</b><span class="hint" style="margin:0">today</span></div>
+    <div class="bar" style="margin:8px 0"><i style="width:${g?Math.min(100,today/g*100):0}%"></i></div>
+    <div class="hint" style="margin:0">${g?(today>=g?'Goal reached. Time to step away.':esc(fmtDur(g-today))+' left of your '+db.goal+' minute goal'):'Set a daily goal below.'}</div>
+    <div class="bars" aria-label="Last 7 days">${days.map(d=>`<div class="bc"><div class="bw"><i style="height:${Math.max(2,d.sec/mx*100).toFixed(1)}%"></i></div><span>${esc(new Date(d.date+'T00:00').toLocaleDateString(undefined,{weekday:'narrow'}))}</span></div>`).join('')}</div>
+    ${(p.apps||[]).map(a=>`<div class="row"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(a.name)}</span><span class="hint" style="margin:0">${esc(fmtDur(a.sec))}</span></div>`).join('')}
+    <label for="goal">Daily goal in minutes (0 for none)</label><input id="goal" class="field" type="number" min="0" step="5" value="${db.goal||''}" placeholder="e.g. 120"></div>`;
+}
+function fetchUsage(){
+  if(!DB)return;
+  DB.getUsage().then(r=>{ui.phone=r;const el=$('#phone');if(el)el.innerHTML=phoneInner()}).catch(()=>{ui.phone={granted:false}});
+}
+function todayHTML(){
+  const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const up=db.timers.filter(t=>t.target>Date.now()).sort((a,b)=>a.target-b.target)[0];
+  const list=db.items.filter(i=>i.type==='list').sort((a,b)=>b.updated-a.updated)[0];
+  let out=`<p class="hint" style="margin:0 0 4px;font-size:15px">${greet}. ${esc(new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</p>`;
+  out+=`<div class="wl">Next countdown</div>`+(up?timerCard(up):`<div class="empty"><strong>No upcoming countdown</strong>Add one in Countdowns.</div>`);
+  out+=`<div class="wl">Checklist</div>`;
+  if(list){
+    const open=list.rows.filter(r=>!r.done).slice(0,6);
+    out+=`<div class="card"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1;min-width:0">${esc(list.title||'Untitled')}</h3><button class="btn sm" data-act="open" data-id="${list.id}">Open</button></div>`
+      +(open.length?open.map(r=>`<div class="row"><button class="box" data-act="wtoggle" data-id="${list.id}" data-r="${r.id}" aria-label="Mark done"></button><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(r.text)}</span></div>`).join(''):`<p class="hint">${list.rows.length?'Everything is checked off.':'This list is empty.'}</p>`)+`</div>`;
+  }else out+=`<div class="empty"><strong>No lists yet</strong>Create one in Library.</div>`;
+  const n=db.journal.filter(e=>dayKey(new Date(e.ts))===dayKey()).length;
+  out+=`<div class="wl">Quick journal</div><div class="card"><textarea id="wj" class="field" rows="2" style="min-height:64px" aria-label="Quick journal entry" placeholder="One line about today"></textarea>
+    <div class="addrow"><button class="btn primary" data-act="wjsave">Save entry</button><span class="hint" style="margin:0;align-self:center">${n} today</span></div></div>`;
+  if(DB)return out+'<div id="phone">'+phoneInner()+'</div>';
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return {d,s:sum(db.usage[dayKey(d)])}});
+  const mx=Math.max(60,db.goal*60,...days.map(x=>x.s));
+  const split=Object.entries(db.usage[dayKey()]||{}).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).map(([k,v])=>NAMES[k]+' '+fmtDur(v)).join(' · ');
+  out+=`<div class="wl">Screen time in Pocket Desk</div><div class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="big" id="st-now"></b><span class="hint" style="margin:0">today</span></div>
+    <div class="bar" style="margin:8px 0"><i id="st-bar"></i></div><div class="hint" id="st-msg" style="margin:0"></div>
+    <div class="bars" aria-label="Last 7 days">${days.map(x=>`<div class="bc" title="${fmtDur(x.s)}"><div class="bw"><i style="height:${Math.max(2,x.s/mx*100).toFixed(1)}%"></i></div><span>${esc(x.d.toLocaleDateString(undefined,{weekday:'narrow'}))}</span></div>`).join('')}</div>
+    <p class="hint">${split?esc(split):'Nothing recorded yet.'}</p>
+    <label for="goal">Daily goal in minutes (0 for none)</label><input id="goal" class="field" type="number" min="0" step="5" value="${db.goal||''}" placeholder="e.g. 30">
+    <p class="hint">Counts only while this page is open and visible. Other apps and your phone's own Screen Time are not included.</p></div>`;
+  return out;
+}
+function journalHTML(){
+  const es=[...db.journal].sort((a,b)=>b.ts-a.ts);
+  let h=`<div class="jbox"><label for="jtext" style="margin-top:0">What happened, what are you thinking?</label>
+    <textarea id="jtext" class="field" placeholder="Write a line or a page.">${esc(ui.draft)}</textarea>
+    <div class="bt"><span class="hint" style="margin:0">Saved with today's date and time</span><button class="btn primary" data-act="jsave">Save entry</button></div></div>`;
+  if(!es.length)return h+`<div class="empty"><strong>No entries yet</strong>Your first entry will appear here.</div>`;
+  let last='';
+  for(const e of es){
+    const d=new Date(e.ts),key=d.toDateString();
+    if(key!==last){last=key;h+=`<div class="day">${esc(d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</div>`}
+    h+=`<div class="entry"><time>${fmtTime(e.ts)}</time><div>${esc(e.text)}</div><button class="btn sm" data-act="del" data-kind="entry" data-id="${e.id}">Delete</button></div>`;
+  }
+  return h;
+}
+
+/* ---------- editor ---------- */
+function folderSelect(sel){return `<label for="efolder">Folder</label><select id="efolder" class="field"><option value="">Unfiled</option>${db.folders.map(f=>`<option value="${f.id}"${f.id===sel?' selected':''}>${esc(f.name)}</option>`).join('')}</select>`}
+function openEditor(id){
+  const it=getItem(id);if(!it)return;ui.open=id;history.pushState({e:1},'');
+  const body=it.type==='note'
+    ?`<textarea id="ebody" class="field" placeholder="Start writing">${esc(it.body)}</textarea>`
+    :`<div class="hint" id="prog" style="margin:0 0 4px"></div><div id="rows"></div>
+      <form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="Add an item" autocomplete="off"><button class="btn primary">Add</button></form>
+      <div class="hint"><button class="btn sm" data-act="clear-done">Remove checked items</button></div>`;
+  $('#editor').innerHTML=`<div class="inner"><div class="edbar"><button class="btn" data-act="close">Back</button><span class="sp" id="sv"></span>
+    <button class="btn danger" data-act="del" data-kind="item" data-id="${id}">Delete</button></div>
+    <input id="etitle" class="etitle" placeholder="Title" value="${esc(it.title)}">${body}${folderSelect(it.folder)}</div>`;
+  $('#editor').hidden=false;
+  if(it.type==='list')rows();
+  if(!it.title&&!(it.body||'')&&!(it.rows||[]).length)$('#etitle').focus();
+}
+function rows(){
+  const it=getItem(ui.open);if(!it)return;
+  $('#rows').innerHTML=it.rows.map(r=>`<div class="row${r.done?' done':''}"><button class="box" data-act="toggle" data-r="${r.id}" aria-label="Toggle done">${r.done?'✓':''}</button>
+    <input class="rt" data-r="${r.id}" value="${esc(r.text)}" aria-label="Item"><button class="x" data-act="del-row" data-r="${r.id}" aria-label="Remove">×</button></div>`).join('')||'<div class="hint">No items yet.</div>';
+  $('#prog').textContent=it.rows.length?`${it.rows.filter(r=>r.done).length} of ${it.rows.length} done`:'';
+}
+function touch(it){it.updated=Date.now();persist();const s=$('#sv');if(s)s.textContent='Saved'}
+function closeEditor(){if(history.state&&history.state.e){history.back();return}hideEditor()}
+function hideEditor(){$('#editor').hidden=true;ui.open=null;save();render()}
+addEventListener('popstate',()=>{if(ui.open)hideEditor()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ui.tab==='today')fetchUsage()});
+setInterval(()=>{if(DB&&ui.tab==='today'&&document.visibilityState==='visible')fetchUsage()},60000);
+pushWidgets();
+
+/* ---------- sheets ---------- */
+function sheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false}
+function closeSheet(){$('#sheet').hidden=true}
+function addSheet(){
+  if(ui.tab==='timers'){
+    sheet(`<form data-submit="save-timer"><h2>New countdown</h2>
+      <label for="tname">Name</label><input id="tname" class="field" required placeholder="Retirement, ten-year goal, anniversary" autocomplete="off">
+      <label for="tdate">Date</label><input id="tdate" class="field" type="date" required>
+      <div class="quick"><span class="hint" style="margin:0;align-self:center">Quick set:</span>${[1,5,10,20].map(y=>`<button type="button" class="btn sm" data-act="quick" data-y="${y}">+${y} yr</button>`).join('')}</div>
+      <label for="ttime">Time</label><input id="ttime" class="field" type="time" value="09:00">
+      <div class="addrow"><button class="btn primary" style="flex:1">Start countdown</button><button type="button" class="btn" data-act="sheet-close">Cancel</button></div></form>`);
+    setTimeout(()=>$('#tname').focus(),30);return;
+  }
+  sheet(`<h2>Add to library</h2><div class="opts">
+    <button class="btn" data-act="new-list">List<small>Checkable items</small></button>
+    <button class="btn" data-act="new-note">Note<small>Free writing</small></button>
+    <button class="btn" data-act="new-folder">Folder<small>Group lists and notes</small></button></div>`);
+}
+function folderSheet(f){
+  sheet(`<form data-submit="save-folder" data-id="${f?f.id:''}"><h2>${f?'Folder':'New folder'}</h2>
+    <label for="fname">Name</label><input id="fname" class="field" required value="${f?esc(f.name):''}" autocomplete="off">
+    <div class="addrow"><button class="btn primary" style="flex:1">${f?'Save name':'Create folder'}</button>
+    ${f?`<button type="button" class="btn danger" data-act="del" data-kind="folder" data-id="${f.id}">Delete</button>`:''}<button type="button" class="btn" data-act="sheet-close">Cancel</button></div>
+    ${f?'<p class="hint">Deleting a folder keeps its lists and notes as Unfiled.</p>':''}</form>`);
+  setTimeout(()=>$('#fname').focus(),30);
+}
+function backupSheet(){
+  sheet(`<h2>Backup and restore</h2>
+    <p class="hint" style="margin-top:0">Your data lives in this browser only. Copy it somewhere safe now and then.</p>
+    <label for="bout">Your data</label><textarea id="bout" class="field" readonly style="min-height:90px">${esc(JSON.stringify(db))}</textarea>
+    <div class="addrow"><button class="btn primary" data-act="copy-backup">Copy backup</button><button class="btn" data-act="sheet-close">Close</button></div>
+    <label for="bin">Restore: paste a backup here</label><textarea id="bin" class="field" style="min-height:70px" placeholder="Paste backup text"></textarea>
+    <div class="addrow"><button class="btn danger" data-act="restore">Replace everything with this backup</button></div>`);
+}
+
+/* ---------- two-tap delete ---------- */
+function confirmTap(btn,key,run){
+  if(armed===key){clearTimeout(armT);armed=null;run();return}
+  armed=key;const old=btn.textContent;btn.textContent='Tap again';btn.classList.add('armed');
+  clearTimeout(armT);armT=setTimeout(()=>{armed=null;btn.textContent=old;btn.classList.remove('armed')},3000);
+}
+
+/* ---------- actions ---------- */
+function act(a,b){
+  switch(a){
+    case 'grant':DB&&DB.openUsageSettings();break;
+    case 'tab':ui.tab=b.dataset.tab;render();scrollTo(0,0);break;
+    case 'add':addSheet();break;
+    case 'backup':backupSheet();break;
+    case 'sheet-close':closeSheet();break;
+    case 'folder':ui.folder=b.dataset.f;render();break;
+    case 'new-folder':folderSheet(null);break;
+    case 'edit-folder':folderSheet(db.folders.find(f=>f.id===ui.folder));break;
+    case 'new-list':case 'new-note':{
+      const it={id:uid(),type:a==='new-list'?'list':'note',title:'',folder:db.folders.some(f=>f.id===ui.folder)?ui.folder:null,updated:Date.now()};
+      if(it.type==='list')it.rows=[];else it.body='';
+      db.items.push(it);save();closeSheet();openEditor(it.id);break}
+    case 'open':openEditor(b.dataset.id);break;
+    case 'close':closeEditor();break;
+    case 'toggle':{const it=getItem(ui.open),r=it.rows.find(x=>x.id===b.dataset.r);r.done=!r.done;touch(it);rows();break}
+    case 'del-row':{const it=getItem(ui.open);it.rows=it.rows.filter(x=>x.id!==b.dataset.r);touch(it);rows();break}
+    case 'clear-done':{const it=getItem(ui.open);it.rows=it.rows.filter(x=>!x.done);touch(it);rows();break}
+    case 'quick':{const d=new Date();d.setFullYear(d.getFullYear()+(+b.dataset.y));$('#tdate').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;break}
+    case 'wtoggle':{const it=getItem(b.dataset.id),r=it.rows.find(x=>x.id===b.dataset.r);r.done=true;touch(it);save();render();break}
+    case 'wjsave':{
+      const v=$('#wj').value.trim();if(!v){toast('Write something first');break}
+      db.journal.push({id:uid(),ts:Date.now(),text:v});save();render();toast('Entry saved');break}
+    case 'jsave':{
+      const v=$('#jtext').value.trim();if(!v){toast('Write something first');break}
+      db.journal.push({id:uid(),ts:Date.now(),text:v});ui.draft='';save();render();toast('Entry saved');break}
+    case 'copy-backup':{
+      const ta=$('#bout');ta.select();
+      (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast('Backup copied')).catch(()=>toast('Selected. Press copy on your device.'));break}
+    case 'restore':confirmTap(b,'restore',()=>{
+      try{const d=JSON.parse($('#bin').value);if(!d||!Array.isArray(d.items)||!Array.isArray(d.folders))throw 0;
+        d.timers=d.timers||[];d.journal=d.journal||[];d.usage=d.usage||{};d.goal=d.goal||0;db=d;save();closeSheet();render();toast('Backup restored')}
+      catch(e){toast('That does not look like a Pocket Desk backup')}});break;
+    case 'del':{
+      const k=b.dataset.kind,id=b.dataset.id;
+      confirmTap(b,k+id,()=>{
+        if(k==='timer')db.timers=db.timers.filter(x=>x.id!==id);
+        if(k==='entry')db.journal=db.journal.filter(x=>x.id!==id);
+        if(k==='item'){db.items=db.items.filter(x=>x.id!==id);$('#editor').hidden=true;ui.open=null;if(history.state&&history.state.e)history.back()}
+        if(k==='folder'){db.items.forEach(i=>{if(i.folder===id)i.folder=null});db.folders=db.folders.filter(x=>x.id!==id);ui.folder='all';closeSheet()}
+        save();render();});break}
+  }
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='sheet'){closeSheet();return}
+  const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,k=f.dataset.submit;
+  if(k==='add-row'){const inp=$('#newrow'),v=inp.value.trim();if(!v)return;const it=getItem(ui.open);it.rows.push({id:uid(),text:v,done:false});touch(it);rows();inp.value='';inp.focus()}
+  if(k==='save-folder'){
+    const n=$('#fname').value.trim();if(!n)return;
+    if(f.dataset.id){db.folders.find(x=>x.id===f.dataset.id).name=n}
+    else{const nf={id:uid(),name:n};db.folders.push(nf);ui.folder=nf.id}
+    save();closeSheet();render()}
+  if(k==='save-timer'){
+    const n=$('#tname').value.trim(),d=$('#tdate').value,tm=$('#ttime').value||'09:00';if(!n||!d)return;
+    const [y,m,dd]=d.split('-').map(Number),[hh,mm]=tm.split(':').map(Number);
+    db.timers.push({id:uid(),title:n,target:new Date(y,m-1,dd,hh,mm,0).getTime(),created:Date.now()});
+    save();closeSheet();render();toast('Countdown started')}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){ui.q=t.value;$('#grid').innerHTML=gridHTML()}
+  else if(t.id==='jtext'){ui.draft=t.value}
+  else if(ui.open){
+    const it=getItem(ui.open);if(!it)return;
+    if(t.id==='etitle'){it.title=t.value;touch(it)}
+    else if(t.id==='ebody'){it.body=t.value;touch(it)}
+    else if(t.classList.contains('rt')){const r=it.rows.find(x=>x.id===t.dataset.r);if(r){r.text=t.value;touch(it)}}
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='goal'){db.goal=Math.max(0,Math.floor(+e.target.value||0));persist();stTick();if(DB){const el=$('#phone');if(el)el.innerHTML=phoneInner()}}
+  if(e.target.id==='efolder'&&ui.open){const it=getItem(ui.open);it.folder=e.target.value||null;touch(it)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();else if(ui.open)closeEditor()}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='jtext')act('jsave');
+});
+render();
+})();
+</script>
+
+</body></html>
