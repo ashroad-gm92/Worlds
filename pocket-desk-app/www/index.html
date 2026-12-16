@@ -149,6 +149,7 @@ label{display:block;font:600 12px var(--body);text-transform:uppercase;letter-sp
 <div id="sheet" class="sheet" hidden><div class="panel" id="panel"></div></div>
 <div id="toast" hidden></div>
 
+<script src="capacitor.js"></script>
 <script>
 (function(){
 const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
@@ -156,9 +157,14 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
 const pad=n=>String(n).padStart(2,'0');
 const KEY='pocket-desk-v1';
-const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
-const DB=NATIVE?window.Capacitor.registerPlugin('DeskBridge'):null;
-const APP=NATIVE?window.Capacitor.registerPlugin('App'):null;
+function plug(n){try{
+  const C=window.Capacitor;
+  if(C&&typeof C.registerPlugin==='function')return C.registerPlugin(n);
+  if(window.capacitorExports&&window.capacitorExports.registerPlugin)return window.capacitorExports.registerPlugin(n);
+}catch(e){}return null}
+const NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+const DB=NATIVE?plug('DeskBridge'):null;
+const APP=NATIVE?plug('App'):null;
 const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 const fmtTime=t=>new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
 const fmtDur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'m':m?m+'m':s+'s'};
@@ -284,7 +290,7 @@ setInterval(()=>{if(ui.tab==='workshop'&&!ui.open&&document.visibilityState==='v
 /* ---- analysis ---- */
 function analysisHTML(){return '<div id="phone"></div>'}
 function phoneInner(){
-  if(!NATIVE)return '<div class="card"><h3>Phone time</h3><p>Phone screen time shows here inside the Android app.</p></div>';
+  if(!DB)return '<div class="card"><h3>Phone time</h3><p>Phone screen time shows here inside the Android app.</p></div>';
   const p=ui.phone;
   if(!p)return '<div class="card"><h3>Phone time</h3><p>Reading</p></div>';
   if(!p.granted)return '<div class="card"><h3>Phone time</h3><p style="margin-bottom:10px">Allow usage access once to see how long you use your phone.</p><button class="btn primary" data-act="grant">Allow usage access</button><p class="hint">Android settings open. Switch Pocket Desk on, then come back.</p></div>';
@@ -309,7 +315,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function settingsHTML(){
   return '<div class="card"><h3>Backup</h3><p style="margin-bottom:10px">Copies everything you saved as text. Paste it somewhere safe.</p><button class="btn primary" data-act="copy-backup">Copy backup</button><textarea id="bk" class="field" readonly hidden style="margin-top:10px;min-height:90px"></textarea></div>'+
     '<div class="card"><h3>Restore</h3><p style="margin-bottom:10px">Paste a backup below. It replaces everything now on this phone.</p><textarea id="bin" class="field" placeholder="Paste backup text" style="min-height:90px;margin-bottom:10px"></textarea><button class="btn danger" data-act="restore">Restore backup</button></div>'+
-    (NATIVE?'<div class="card"><h3>Phone usage access</h3><p id="ustate" style="margin-bottom:10px">Checking</p><button class="btn" data-act="grant">Open usage access settings</button></div>':'');
+    (DB?'<div class="card"><h3>Phone usage access</h3><p id="ustate" style="margin-bottom:10px">Checking</p><button class="btn" data-act="grant">Open usage access settings</button></div>':'');
 }
 
 /* ---- sheets ---- */
