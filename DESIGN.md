@@ -1,0 +1,31 @@
+# I.W.S design spec (version 4.0)
+
+I.W.S is an **infinite novel simulation**: a novel you play. The novel layer decides what you read; the game layer decides what is true. One HTML file, no server. Free Gemini (or a local model) is the author.
+
+## Three layers
+1. **World** (code + AI): runs on its own. Tension director (build, peak, fade, relax), scene seeds, world tick every 8 turns, rolled events, background world growth every ~12 turns (adds only, capped at 5 entries), hidden clocks.
+2. **MC** (code + AI): has a nature (axis leanings learned from the player's choices: 3 matching `style` reports move an axis one step) and habits. A vague or blunt instruction is taken the way he would take it (`mc_took_it`). The 🧍 button lets him act on his own.
+3. **Player**: gives intent. The ✍️ tray helps phrase it (want, plan, avoid, check, say, limit) and lists what is in reach (people, projects, open questions, items).
+
+## What code owns (the AI cannot change it)
+- Dice: crypto d100, three rolls per turn, outcome table given in words, mismatch triggers one rewrite.
+- Skills: grow only from practice. Only checks with purpose improve or risk that succeed give practice; failures give none. Skills unused for 40 turns lose practice (never a level). New skills need a reason.
+- Progression ladder (any power system): points from matching practice and routines; steps inside a realm are automatic, gate levels need a risky breakthrough check.
+- Projects: finite, 3 to 6 stages, can be completed; a finished project only needs maintenance.
+- Items ledger, time and needs, tension, ratings, metrics, scene seed deck, known-world fog.
+
+## Turn
+Player text, split into parts. The AI plays a short scene (minutes to an hour), stops at a natural pause, lists unreached parts in `next_up`, which come back next turn. Output shown: your line (tap for how he took it), dice pills each with a one-sentence result, the novel text, small change pills, 👍/👎.
+Routines (⏩) skip time: the app rolls period events by world difficulty, the AI writes a montage and a grade (good, mixed, bad); a bad routine gives no growth.
+
+## World creation
+Design call, critic call with narrow yes/no checks plus code checks (scale, banned names, brief), one revise call, preview screen (Begin, Change something, Start over), then the opening scene.
+
+## Status (simple)
+🧍 Me (condition, needs, power ladder, skills with abilities folded in, nature, home, items), 🎯 Now (goal, projects, people, open questions), 🌍 Around (only what the MC knows), 📜 More (deeds, achievements, journal, background changes).
+
+## Improvement loop
+Ratings with reasons, computed metrics and the full export go to review. Notes the AI writes about itself are only suggestions until the player approves them. Changes are made against this spec and tested with the Playwright mock in the repo history.
+
+## Honest limits
+Prose quality depends on the model. Studies behind these choices were small. Not tested against real Gemini before each release; the export from play is the real test.

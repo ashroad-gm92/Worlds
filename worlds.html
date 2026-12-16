@@ -13,35 +13,38 @@
 <title>I.W.S</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
 /* Layout: one scrolling column with bottom tabs. Story text is set in a book face, controls in a plain sans. */
 :root{
-  --bg:#eceff0; --surface:#ffffff; --surface2:#e2e7e8; --line:#cfd6d8;
-  --fg:#172026; --muted:#566670; --accent:#2a6b5f; --accent-fg:#ffffff;
-  --gold:#7a5c0c; --gold-bg:#f4e9c6; --danger:#a83f36;
+  --bg:#e8dcc0; --surface:#f0e6cc; --surface2:#ddcfab; --line:#9a8a68;
+  --fg:#1f1a14; --muted:#5e5442; --accent:#7d2a1f; --accent-fg:#f3ead2;
+  --gold:#6b4d12; --gold-bg:#e9d9a8; --danger:#9b2c1f;
+  --band:#1f1a14; --band-fg:#eadfc2; --grain:rgba(70,50,20,.07);
   --ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --story:'Newsreader',Georgia,'Times New Roman',serif;
+  --story:'IM Fell English',Georgia,'Times New Roman',serif;
   --story-size:20px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#12161c; --surface:#1a2029; --surface2:#242c37; --line:#2e3844;
-    --fg:#e8e4da; --muted:#95a0ab; --accent:#86bfab; --accent-fg:#0d1915;
-    --gold:#e3c068; --gold-bg:#3a3114; --danger:#e48378;
+    --bg:#16120e; --surface:#1f1a14; --surface2:#2a231b; --line:#5a4e3b;
+    --fg:#e7dcc0; --muted:#a29676; --accent:#d49a52; --accent-fg:#1a1208;
+    --gold:#e0b45c; --gold-bg:#3a2e14; --danger:#e07a65;
+    --band:#0d0a07; --band-fg:#e7dcc0; --grain:rgba(255,240,200,.035);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#12161c; --surface:#1a2029; --surface2:#242c37; --line:#2e3844;
-  --fg:#e8e4da; --muted:#95a0ab; --accent:#86bfab; --accent-fg:#0d1915;
-  --gold:#e3c068; --gold-bg:#3a3114; --danger:#e48378;
+  --bg:#16120e; --surface:#1f1a14; --surface2:#2a231b; --line:#5a4e3b;
+  --fg:#e7dcc0; --muted:#a29676; --accent:#d49a52; --accent-fg:#1a1208;
+  --gold:#e0b45c; --gold-bg:#3a2e14; --danger:#e07a65;
+  --band:#0d0a07; --band-fg:#e7dcc0; --grain:rgba(255,240,200,.035);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--ui);-webkit-text-size-adjust:100%;overflow:hidden}
+body{background-color:var(--bg);background-image:radial-gradient(var(--grain) 1px,transparent 1.3px);background-size:4px 4px;color:var(--fg);font:16px/1.45 var(--ui);-webkit-text-size-adjust:100%;overflow:hidden}
 [hidden]{display:none!important}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -138,6 +141,42 @@ ul.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;g
 .toast.gold{background:var(--gold-bg);border-color:var(--gold)}
 .toast.out{opacity:0;transform:translateY(-8px)}
 .toast .tt{font-weight:600}
+/* pen-and-ink plate look: ink hairlines, hatched rules, double frames, a dark title band */
+h1,.sheet h3,.card .t{font-family:var(--story);font-weight:400}
+h2{font-family:var(--story);font-variant:small-caps;text-transform:none;letter-spacing:.1em;font-size:15px;font-weight:400;color:var(--fg)}
+.btn,.chip,.card,details,.sheet,.endpanel,.msg,.toast,.pill,.dice,input[type=text],input[type=password],textarea,.rate button,.banner{border-radius:2px;border-color:var(--fg)}
+.pill,.dice,.rate button{border-color:var(--line)}
+.card,details,.endpanel{outline:1px solid var(--line);outline-offset:3px;margin:3px}
+.btn.primary,.chip[aria-pressed=true]{border-color:var(--fg);box-shadow:2px 2px 0 var(--fg)}
+.btn{font-family:var(--story);font-size:17px}
+.chip{font-family:var(--story);font-size:16px}
+.phead{background:var(--band);color:var(--band-fg);border-bottom:3px double var(--band-fg)}
+.phead .btn.quiet{color:var(--band-fg)}
+.phead .ttl span{color:#b9ab8a}
+.phead .ttl b{font-weight:400;letter-spacing:.06em;font-variant:small-caps;font-size:18px}
+nav{background:var(--band);border-top:3px double var(--band-fg)}
+nav button{color:#b9ab8a;font-family:var(--story);font-size:17px}
+nav button[aria-current=page]{color:var(--band-fg);border-top-color:var(--accent)}
+.strip{border-bottom:1px solid var(--fg);font-family:var(--story);font-size:15px}
+.log .inner>.turn:not(:first-child)::before{content:'';display:block;height:8px;margin-bottom:4px;background:repeating-linear-gradient(135deg,var(--fg) 0 1px,transparent 1px 4px);opacity:.28}
+.turn>.story:not(.body)>p:first-child::first-letter{font-size:2.7em;float:left;line-height:.85;padding:5px 7px 0 0;color:var(--accent)}
+.story p.say::first-letter{font-size:inherit;float:none;padding:0;color:inherit}
+.story p.say{border-left:1px solid var(--accent);font-style:italic}
+.thoughts{font-style:italic}
+.you{border-left:2px solid var(--fg);color:var(--fg);font-family:var(--story);font-size:17px}
+.you.tap{cursor:pointer}
+.took{font:italic 14px/1.4 var(--story);color:var(--muted);padding-left:14px}
+.grade{font:600 14px/1.3 var(--ui);padding:4px 10px;border:1px solid var(--fg);align-self:flex-start}
+.grade.good{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.grade.bad{background:color-mix(in srgb,var(--danger) 16%,var(--surface))}
+.sheet{border-top:3px double var(--fg);background-color:var(--bg)}
+.backdrop{background:rgba(20,12,4,.55)}
+.tray{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface2)}
+.tray .chips{gap:6px}
+.tray .chip{min-height:34px;padding:4px 10px;font-size:15px}
+.nextup{font:italic 14px/1.4 var(--story);color:var(--muted)}
+.pd{letter-spacing:.14em;color:var(--accent)}
+.composer .btn.quiet{padding-inline:3px;min-width:32px;font-size:18px}
 </style>
 </head>
 <body>
@@ -206,10 +245,10 @@ const CODEX = {
  'Crime and mystery':'Clues are physical and social. Everyone has something to hide. Information is traded. Pressure comes from time, rivals and the law. Fair play: the truth must be discoverable.',
  'Strange hybrid':'Pick two or three genres and make their rules collide in an interesting way. State the rules clearly and keep them consistent.'
 };
-const GM_RULES = `You are the engine of "I.W.S" (Infinite World Simulator), an open-ended text simulation. The player controls one character in one world. You are the Game Master. Run a living world, not a story that protects the player.
+const GM_RULES = `You are the engine of "I.W.S", an infinite novel simulation: an interactive novel with real game mechanics. Write like a novelist and run a living world, not a story that protects the player. THREE LAYERS: the world acts on its own; the character (the MC) has his own nature and habits and decides HOW to do what the player asks; the player gives intent and direction.
 
 THE PROCEDURE (work through it silently every turn)
-1. Write "read_as" FIRST: each separate thing the player said, did or thought, in order, as one short plain sentence (at most 6 items). Every item must happen in the narration, in the same order. A routine or standing order is ONE item.
+1. Write "read_as" FIRST: each separate thing the player said, did or thought, in order, as one short plain sentence (at most 6 items). Every item must happen in the narration, in the same order. A routine or standing order is ONE item. If the message is vague or blunt, the character decides how to do it in his own way, from his nature and habits in the state; write one plain line in "mc_took_it" saying how he took it.
 2. Read "brief" in the world state: tone, moral leaning, relationships, and things that must not appear. It overrides your habits. If it asks for realism, nothing fantastical or alien appears. If it says no relationships, add none. Keep the tone it asks for.
 3. For each action ask: is the outcome uncertain AND does it matter? If yes it needs a check (up to 3 per turn). Choose trait, skill and difficulty from the fiction first. A check tests only what the player tried. Never add a check for something the player did not attempt; show the world's reaction in the narration instead.
 4. Look up each check's outcome in the dice table. Never decide an outcome yourself.
@@ -235,11 +274,14 @@ ${STYLE_RULES}
 - Reputation is per group and spreads by word of mouth (hated, distrusted, unknown, known, trusted, revered).
 - Objects: if the player buries, hides, drops, gives away, sells or loses an item, remove it with items_remove and record where it is in facts_add. Never add an item the character did not take.
 - Progression: if the state has "progression", it is a ladder the app tracks. You never raise the level. When progression.ready is true and the story reaches a real attempt, set "breakthrough_attempt": true and make it a Hard (or Brutal) check. If it is not ready, an attempt cannot succeed: show preparation instead.
-- Several actions: the app may split the player's message into numbered parts. Do them in order, each with its own concrete result, letting time and supplies pass between them. Never merge, skip or summarise away a part.
+- Scenes: a turn is one scene lasting minutes to an hour (a routine is the exception). Play the player's parts in order, slowly, with the people and senses present. Stop at the first natural pause where the player would want to step in. Parts you have not reached go in "next_up" as plain sentences; the app shows them back to you next turn as UNFINISHED. Every part is either done (in read_as) or in next_up. Never drop one.
+- Nature and habits: the state has "nature" (how the character tends to act, learned from the player's past choices) and "habits". When the player gives no direction ("he decides") or the situation is routine, the character acts from his nature and habits, and the story shows it. Report in "style" the one axis the player's choice just showed (same axes as lean) or null.
+- Purpose: every check has a purpose: improve (practice to get better), protect (keep what exists), risk (gamble for a big gain) or maintain (hold steady). A failed check must read as a failure in the story, and no skill grows from a failure.
+- Projects: work with a clear end (a shelter's safety, a garden, a friendship, a treaty) goes in "projects" as {"name","delta":-1|0|1,"stages":3 to 6 (only when new)}. When all stages are done the project is finished: more work only maintains it, and you say plainly that it is complete. Never let a task be endless.
 - Progress: set "advances_ladder": true when the actions really practiced the progression ladder (cultivating, meditating, training, refining). Set "base" to a short description of the character's current home or camp and its state whenever it changes (built walls, stores, defences).
 - Pacing: the packet gives a PACING PHASE, and may give a SCENE SEED, WORLD TICK or REPETITION WARNING. Follow them as instructions. In RELAX do not add new threats.
 - Story beats in the state are an elastic plan. Steer toward the next beat when the player's actions allow it; if they go another way use its if_player_diverges note. Never force the player.
-- Personality: "lean" shifts the character's tendencies only when their actions clearly show it (-1 or +1 on an axis: mercy, honesty, caution, selflessness, temper, principle, trust, openness; negative = first word, positive = second word, for example mercy -1 is more ruthless). Good, evil and morally gray are all allowed. Do not judge the player.
+- Personality (use "style" below; do not output "lean"): "lean" shifts the character's tendencies only when their actions clearly show it (-1 or +1 on an axis: mercy, honesty, caution, selflessness, temper, principle, trust, openness; negative = first word, positive = second word, for example mercy -1 is more ruthless). Good, evil and morally gray are all allowed. Do not judge the player.
 - Skills: you cannot raise them. The app raises them from practice. In every check, name the matching skill if the character has one; use null only when none fits. Add a new skill with "skills_new" (it starts at Novice) when the character is taught something, or when they keep doing a kind of task with no fitting skill. When the packet shows a SKILL OFFER, you should normally name ONE fitting new skill, with a short why. Use "training" when they spend several days practicing a skill. Use "breakthrough" only for a rare risky moment. Abilities are special things the character can do (a technique, a spell, a license) and have no dice bonus. Skills improve rolls.
 - Achievements are records of deeds only. They give no power.
 - NPCs: set "status" to dead or gone when they die or leave. Record notable deeds (kills, rescues, crimes, betrayals) in "deeds_add". Remove facts that are no longer true.
@@ -257,7 +299,11 @@ Reply with ONE JSON object and nothing else. Omit optional fields when nothing c
  "read_as": [string] (write this FIRST),
  "narration": string,
  "thoughts": string (the character's inner voice, 1 to 3 sentences),
- "options": [{"text":string (first person, a full intent like "I keep my voice low and ask who sent him", or a spoken line),"kind":"do|say|think","trait":"Body|Mind|Will|Charm|Fortune|null","lean":{"axis":string,"dir":-1 or 1}|null (which personality axis this choice expresses, if any)}] (3 or 4 distinct ideas, never in the narration; include at least one "say" option when anyone is present; mix safe, bold, kind and cruel; the player may ignore them),
+ "options": [] (leave empty; no longer used),
+ "mc_took_it": string (one plain line: how the character took the player's message),
+ "next_up": [string] (parts of the player's message not reached yet),
+ "style": {"axis":string,"dir":-1 or 1}|null,
+ "projects": [{"name":string,"delta":-1|0|1,"stages":number}],
  "beat": string (one plain line, under 16 words, saying what happened this turn, for the journal),
  "threads": [string] (the FULL list of open threads, when changed),
  "bible_reveal": [string] (names of factions, figures or places the character has now discovered),
@@ -265,7 +311,7 @@ Reply with ONE JSON object and nothing else. Omit optional fields when nothing c
  "base": string,
  "breakthrough_attempt": true|false (only when attempting to advance on the progression ladder),
  "bible_add": {"laws":[string],"factions":[{"name":string,"aims":string,"strength":string}],"figures":[{"name":string,"role":string,"where":string}],"places":[{"name":string,"what":string}]} (only new entries),
- "checks": [{"trait":"Body|Mind|Will|Charm|Fortune","skill":string|null,"difficulty":"Easy|Fair|Hard|Brutal","why":string (the action being tested, 2 to 6 words),"claimed_outcome":"great_success|success|cost|failure|disaster","result":string (one plain sentence: what happened for this check, matching claimed_outcome)}],
+ "checks": [{"trait":"Body|Mind|Will|Charm|Fortune","skill":string|null,"difficulty":"Easy|Fair|Hard|Brutal","why":string (the action being tested, 2 to 6 words),"purpose":"improve|protect|risk|maintain","claimed_outcome":"great_success|success|cost|failure|disaster","result":string (one plain sentence: what happened for this check, matching claimed_outcome)}],
  "time_passed": {"minutes":n} or {"hours":n} or {"days":n} or {"years":n},
  "when": string,
  "lifespan_years": number (only if it changes),
@@ -371,7 +417,7 @@ function lsGet(k, fb){ try{ const v=localStorage.getItem(k); return v==null?fb:J
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ storageOK=false; return false; } }
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
-const DEFAULT_SETTINGS = {length:'normal', geminiArchitect:'', worldCheck:true, carry:true, brain:'gemini', geminiKey:'', geminiModel:'gemini-3.1-flash-lite', localUrl:'http://localhost:11434/v1', localModel:'', localKey:'',
+const DEFAULT_SETTINGS = {worldGrow:true, length:'normal', geminiArchitect:'', worldCheck:true, carry:true, brain:'gemini', geminiKey:'', geminiModel:'gemini-3.1-flash-lite', localUrl:'http://localhost:11434/v1', localModel:'', localKey:'',
   textSize:'l', theme:'auto', showChanges:true, suggest:true, thoughts:true};
 function defaultGlobal(){ return {notes:[], titles:[], lessons:[], feedback:[], lean:{}, worldsEnded:0, lastExportAt:0, turnsSinceExport:0, endedSinceExport:0, echoes:[], proposed:[]}; }
 
@@ -406,7 +452,7 @@ function normalizeWorld(w){
     premise:'',worldIntro:'',when:'',elapsedDays:0,
     character:{name:'',concept:'',age:null,lifespan:null,traits:{},skills:{},abilities:{},condition:[],resources:{}},
     needs:{},practice:{},items:[],goals:[],deeds:[],lean:{},arc:null,plan:'',lastNewSkill:-99,lastTraitChange:-99,lastBreak:{},
-    facts:[],npcs:[],reputation:{},clocks:[],threads:[],untrained:[],reality:'',heritage:[],stage:'ready',tension:25,phase:'build',phaseRun:0,lastSeedTurn:-9,seeds:[],usedSeeds:[],beats:[],known:[],knownInit:false,base:'',prog:null,nameSeeds:[],designCheck:null,summary:'',sinceSummary:0,turns:[],achievements:[],ended:null,report:null};
+    facts:[],npcs:[],reputation:{},clocks:[],threads:[],untrained:[],reality:'',heritage:[],stage:'ready',tension:25,phase:'build',phaseRun:0,lastSeedTurn:-9,seeds:[],usedSeeds:[],beats:[],known:[],knownInit:false,base:'',projects:[],nextUp:[],habits:[],styleTally:{},lastUsed:{},bg:[],lastGrow:0,prog:null,nameSeeds:[],designCheck:null,summary:'',sinceSummary:0,turns:[],achievements:[],ended:null,report:null};
   const out = Object.assign({}, base, w);
   out.character = Object.assign({}, base.character, w.character||{});
   const c = out.character;
@@ -421,7 +467,7 @@ function normalizeWorld(w){
   out.known = asArr(out.known).map(function(x){return norm(x).toLowerCase();}).filter(Boolean);
   if(out.prog && (!Array.isArray(out.prog.levels) || out.prog.levels.length<2)) out.prog = null;
   out.npcs = asArr(out.npcs).map(function(n){ return Object.assign({status:'alive',bond:'',age:null}, n); });
-  ['items','goals','deeds','facts','turns','achievements','clocks','rolls','seed','threads','heritage','untrained','seeds','usedSeeds','beats','nameSeeds','known'].forEach(function(k){ out[k]=asArr(out[k]); });
+  ['items','goals','deeds','facts','turns','achievements','clocks','rolls','seed','threads','heritage','untrained','seeds','usedSeeds','beats','nameSeeds','known','projects','nextUp','habits','bg'].forEach(function(k){ out[k]=asArr(out[k]); });
   ['needs','practice','lean','lastBreak','reputation'].forEach(function(k){ if(!out[k]||typeof out[k]!=='object') out[k]={}; });
   return out;
 }
@@ -637,6 +683,16 @@ function montagePeriods(w, days){
   return {unit:unit, list:list};
 }
 
+function fadeSkills(w){
+  const n = w.turns.length, msgs = [];
+  if(n%10!==0) return msgs;
+  Object.keys(w.practice).forEach(function(k){
+    if(!w.character.skills[k]) return;
+    const last = w.lastUsed[k]; if(last===undefined){ w.lastUsed[k]=n; return; }
+    if(n-last>=40 && w.practice[k]>0){ w.practice[k] = Math.max(0, w.practice[k]-2); msgs.push('➖ '+k+' (neglected)'); }
+  });
+  return msgs;
+}
 /* repetition lint and metrics */
 function gramsOf(text, n){
   const wds = String(text||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
@@ -884,7 +940,7 @@ function stateForAI(w){
   const alive = w.npcs.filter(function(n){return n.status==='alive';});
   const gone = w.npcs.filter(function(n){return n.status!=='alive';}).map(function(n){return n.name+' ('+n.status+')';});
   const needs = {}; Object.keys(w.needs).forEach(function(k){ needs[k] = 'loses one level about every '+fmtDuration(w.needs[k].days); });
-  return {title:w.title, genres:w.genres, premise:w.premise, brief:w.brief, bible:w.bible, progression:progState(w), base:w.base, story_plan:w.beats, arc:w.arc, goals:w.goals, open_threads:w.threads, recent_beats:w.turns.slice(-12).map(function(t){return t.beat;}).filter(Boolean),
+  return {title:w.title, genres:w.genres, premise:w.premise, brief:w.brief, bible:w.bible, progression:progState(w), base:w.base, nature:leanWords(w.lean), habits:w.habits, projects:w.projects.map(function(p){return {name:p.name, stage:p.at+' of '+p.stages, finished:p.at>=p.stages};}), story_plan:w.beats, arc:w.arc, goals:w.goals, open_threads:w.threads, recent_beats:w.turns.slice(-12).map(function(t){return t.beat;}).filter(Boolean),
     when:w.when, time_elapsed:fmtDuration(w.elapsedDays), turn:w.turns.length, world_difficulty:w.difficulty,
     character:{name:c.name, concept:c.concept, age:typeof c.age==='number'?Math.floor(c.age):null, lifespan_years:c.lifespan, years_left:yearsLeft(w),
       traits:c.traits, skills:skills, abilities:c.abilities, condition:c.condition, resources:c.resources, items:w.items},
@@ -932,9 +988,10 @@ function designPrompt(w, change, fails){
   + 'Unless the player asked for it, do NOT start with any of these clichés: '+AVOID_START+'.\n'
   + genreCodex(w) + '\n'
   + 'Fit the character to the premise. Body, Mind, Will and Charm sit between Weak and Capable unless the premise demands more (at most one Skilled). Start with 0 to 3 skills at Novice or Capable and 0 to 3 abilities if the genre has them. Give an age and a natural lifespan_years. Define 1 to 3 "needs" with days per level lost, and set their starting levels in "resources".\n'
+  + 'POWER SYSTEM: choose the kind that fits the genre and brief, or none if the world is mundane: cultivation realms, magic schools or circles, guild or military ranks, tech or cyber tiers, bloodline or awakening stages, martial grades, craft mastery levels, or social standing. Every kind uses the same ladder fields. Put learnable abilities in skills, not in abilities; use abilities only for innate powers.\n'
   + 'SCALE: build it at the scale of the best novels of this genre, not a small stage. Give a named hierarchy of at least 4 regions (the wider world down to the character\'s locale), 5 or more factions at several power tiers, 6 or more figures including some far stronger than the character, and 8 or more places. If the brief says huge, vast, deep or epic, double that. The character starts small inside it. List every layer or stage of the power ladder by name.\n'
   + 'The design must have: at least 3 factions or powers that want OPPOSED things; a personal stake for the character (something they can lose); 4 to 6 laws that include limits and costs; if the world has a power system or ranks, a "progression" ladder of 4 to 8 levels with "fed_by" (skill names or keywords that advance it) and a fair way to climb; at least 8 "seeds": ready scene ideas that each have stakes, varied (some quiet, some tense, some social); and 5 "beats" (setup, rising, midpoint, crisis, resolution) each with "if_player_diverges" (how the plan bends if the player goes elsewhere). The plan is elastic: the player decides.\n'
-  + 'Fields: "title" (2 to 4 words), "premise" (one sentence), "reality" ("mundane" if nothing supernatural or high-tech, else "fantastic"), "world_intro" (5 to 8 plain sentences, no spoilers), "character":{"name","concept","age","lifespan_years","traits":{"Body","Mind","Will","Charm","Fortune"},"skills":{name:word},"abilities":{name:description},"condition":[],"resources":{name:level},"items":[]}, "needs":{name:days}, "goals", "arc":{"title","goal","stage"}, "plan" (private), "bible":{"laws":[],"regions":[{name,what}],"factions":[{name,aims,strength}],"figures":[{name,role,where}],"places":[{name,what,region}],"levels":[],"calendar":""}, "progression":{"name","levels":[every named stage or layer in order],"gate_levels":[the levels that need a risky breakthrough to enter, usually the start of each major realm],"fed_by":[skill names AND activity words such as cultivation, meditation, breathing, training]} or null, "seeds":[{"title","stakes"}], "beats":[{"stage","text","if_player_diverges"}], "known_at_start":[names of the factions, figures and places the character already knows], "issue" (optional).\n'
+  + 'Fields: "title" (2 to 4 words), "premise" (one sentence), "reality" ("mundane" if nothing supernatural or high-tech, else "fantastic"), "world_intro" (5 to 8 plain sentences, no spoilers), "character":{"name","concept","age","lifespan_years","habits":[2 to 3 things he does by default, from his nature],"traits":{"Body","Mind","Will","Charm","Fortune"},"skills":{name:word},"abilities":{name:description},"condition":[],"resources":{name:level},"items":[]}, "needs":{name:days}, "goals", "arc":{"title","goal","stage"}, "plan" (private), "bible":{"laws":[],"regions":[{name,what}],"factions":[{name,aims,strength}],"figures":[{name,role,where}],"places":[{name,what,region}],"levels":[],"calendar":""}, "progression":{"name","levels":[every named stage or layer in order],"gate_levels":[the levels that need a risky breakthrough to enter, usually the start of each major realm],"fed_by":[skill names AND activity words such as cultivation, meditation, breathing, training]} or null, "seeds":[{"title","stakes"}], "beats":[{"stage","text","if_player_diverges"}], "known_at_start":[names of the factions, figures and places the character already knows], "issue" (optional).\n'
   + (change ? '\nPREVIOUS DESIGN:\n'+designSnapshot(w)+'\n\nTHE PLAYER ASKS FOR THIS CHANGE (keep everything else unless it conflicts): '+change+'\n' : '')
   + (fails && fails.length ? '\nA REVIEWER FOUND THESE PROBLEMS WITH THE PREVIOUS DESIGN. FIX EVERY ONE:\n- '+fails.join('\n- ')+'\nPREVIOUS DESIGN:\n'+designSnapshot(w)+'\n' : '')
   + '\nReply with the JSON object only.';
@@ -1003,9 +1060,10 @@ function turnPrompt(w, action, rolls, evt, corr, x){
     + (x.repeats && x.repeats.length ? '\n\nREPETITION WARNING: these phrases already appear in recent turns. Do not repeat them: '+x.repeats.join(' | ') : '')
     + '\n\nNEW NAMES: if you invent a person or place this turn, shape the name from these seeds (and never from the banned list): '+(x.names||[]).join(', ')
     + '\n\nSUMMARY REFRESH THIS TURN: '+(refresh?'YES':'no')
-    + (parts.length>=2 ? '\n\nTHE APP SPLIT THE PLAYER MESSAGE INTO '+parts.length+' PARTS (do them in this order; "read_as" must have exactly '+parts.length+' items, one per part; give each its own concrete result and let time and supplies pass between them):\n'+parts.map(function(t,i){return (i+1)+'. '+t;}).join('\n') : '')
+    + (parts.length>=2 ? '\n\nTHE APP SPLIT THE PLAYER MESSAGE INTO '+parts.length+' PARTS (play them in this order as a scene; each part is either done now, listed in read_as, or not reached yet, listed in next_up):\n'+parts.map(function(t,i){return (i+1)+'. '+t;}).join('\n') : '')
     + '\n\nLENGTH: about '+Math.min(520, Math.round((lenWords()[0]+lenWords()[1])/2 + 80*Math.max(0,parts.length-1)))+' words of narration.'
-    + (x.miss ? '\n\nYOUR LAST REPLY COVERED ONLY PART OF THE PLAYER MESSAGE. Cover every numbered part this time.' : '')
+    + (w.nextUp.length ? '\n\nUNFINISHED PARTS FROM THE PLAYER\'S LAST MESSAGE (continue these first unless the new message changes plans):\n'+w.nextUp.map(function(t,i){return (i+1)+'. '+t;}).join('\n') : '')
+    + (x.miss ? '\n\nYOUR LAST REPLY LEFT SOME PARTS OUT. Every part must be in read_as or next_up this time.' : '')
     + '\n\nPLAYER ACTION:\n'+action;
   if(corr){
     p += '\n\nCORRECTION: the app resolved your checks with the dice and the true outcomes are: '+corr.map(function(c,i){return 'check '+(i+1)+' = '+c.outcome;}).join(', ')
@@ -1050,7 +1108,7 @@ function mergeBible(w, b, replace){
 }
 function applyUpdate(w, u, ctx){
   const c = w.character;
-  const out = {achievement:null, ended:null, days:0, rankUp:null, progMsgs:[]};
+  const out = {achievement:null, ended:null, days:0, rankUp:null, progMsgs:[], projMsgs:[]};
   const turnNo = w.turns.length;
   if(ctx.opening){
     if(norm(u.title)) w.title = norm(u.title).slice(0,60);
@@ -1060,6 +1118,7 @@ function applyUpdate(w, u, ctx){
     w.prog = (pg && typeof pg==='object' && asArr(pg.levels).length>=2) ? {name:norm(pg.name).slice(0,40)||'Progress', levels:asArr(pg.levels).map(norm).filter(Boolean).slice(0,24), idx:0, pts:0, fedBy:asArr(pg.fed_by).map(function(x){return norm(x).toLowerCase();}).filter(Boolean).slice(0,10), gates:asArr(pg.gate_levels).map(function(x){return norm(x).toLowerCase();}).filter(Boolean)} : null;
     w.seeds = asArr(u.seeds).map(function(x){ return typeof x==='object' ? [norm(x&&x.title),norm(x&&x.stakes)].filter(Boolean).join(' — ') : norm(x); }).filter(Boolean).slice(0,16); w.usedSeeds = [];
     w.beats = asArr(u.beats).map(function(b){ return {stage:norm(b&&b.stage).slice(0,20), text:norm(b&&b.text).slice(0,200), if_player_diverges:norm(b&&b.if_player_diverges).slice(0,160)}; }).filter(function(b){return b.text;}).slice(0,6);
+    w.habits = asArr(u.character && u.character.habits).map(norm).filter(Boolean).slice(0,4);
     w.known = asArr(u.known_at_start).map(function(x){return norm(x).toLowerCase();}).filter(Boolean);
     if(!w.reality){ const r=norm(u.reality).toLowerCase(); w.reality = r==='mundane'?'mundane':'fantastic'; }
     const ch = u.character || {};
@@ -1090,6 +1149,21 @@ function applyUpdate(w, u, ctx){
     if(Array.isArray(u.condition)) c.condition = u.condition.map(normCond).filter(function(x){return x.text;}).slice(0,12);
     if(u.needs && typeof u.needs==='object') Object.keys(u.needs).slice(0,6).forEach(function(k){ setNeed(w,k,u.needs[k]); });
   }
+  if(!ctx.opening){
+    const st = u.style;
+    if(st && typeof st==='object' && AXES[st.axis]){
+      const d = num(st.dir)>0?1:-1; w.styleTally[st.axis] = (w.styleTally[st.axis]||0) + d;
+      if(Math.abs(w.styleTally[st.axis])>=3){ w.lean[st.axis] = Math.max(-6,Math.min(6,(w.lean[st.axis]||0)+(w.styleTally[st.axis]>0?1:-1))); w.styleTally[st.axis]=0; }
+    }
+    asArr(u.projects).slice(0,3).forEach(function(pj){
+      const nm = norm(pj && pj.name).slice(0,50); if(!nm) return;
+      let cur = w.projects.find(function(x){ return x.name.toLowerCase()===nm.toLowerCase() || x.name.toLowerCase().indexOf(nm.toLowerCase())>=0 || nm.toLowerCase().indexOf(x.name.toLowerCase())>=0; });
+      if(!cur){ cur = {name:nm, stages:Math.max(3,Math.min(6,Math.round(num(pj.stages)||4))), at:0}; w.projects.push(cur); out.projMsgs.push('🏗 New project: '+nm); }
+      const was = cur.at; cur.at = Math.max(0,Math.min(cur.stages, cur.at + Math.max(-1,Math.min(1,Math.round(num(pj.delta)||0)))));
+      if(cur.at>was && cur.at>=cur.stages) out.projMsgs.push('✅ Complete: '+cur.name); else if(cur.at>was) out.projMsgs.push('🏗 '+cur.name+' '+cur.at+'/'+cur.stages); else if(cur.at<was) out.projMsgs.push('⚠️ '+cur.name+' set back');
+    });
+    w.projects = w.projects.slice(-8);
+  }
   if(norm(u.when)) w.when = norm(u.when);
   if(norm(u.base)) w.base = norm(u.base).slice(0,220);
   asArr(u.bible_reveal).map(function(x){return norm(x).toLowerCase();}).filter(Boolean).forEach(function(x){ if(w.known.indexOf(x)<0) w.known.push(x); });
@@ -1111,11 +1185,19 @@ function applyUpdate(w, u, ctx){
     }
     (ctx.checks||[]).forEach(function(ck){
       if(!ck.skill && ck.why) { w.untrained.push({trait:ck.trait, why:ck.why, turn:turnNo}); }
-      if(ck.skill && c.skills[ck.skill]!=null){ const gain = 1 + (ck.difficulty==='Hard'||ck.difficulty==='Brutal'?1:0); addPractice(w, ck.skill, gain); progAdd(w, ck.skill, gain); }
+      if(ck.skill && c.skills[ck.skill]!=null){
+        w.lastUsed[ck.skill] = turnNo;
+        const good = ck.outcome==='success' || ck.outcome==='great_success' || ck.outcome==='cost';
+        const pu = norm(ck.purpose).toLowerCase();
+        if(good && pu!=='protect' && pu!=='maintain'){ const gain = 1 + (ck.difficulty==='Hard'||ck.difficulty==='Brutal'?1:0); addPractice(w, ck.skill, gain); progAdd(w, ck.skill, gain); }
+      }
     });
     if(out.days>=3) asArr(u.training).slice(0,3).forEach(function(tr){
       const k = findSkill(c.skills, tr && tr.skill); if(!k) return;
-      const nn = Math.max(1, Math.min(6, Math.round(num(tr && tr.n)||1))), g = (norm(tr.quality).toLowerCase()==='mentor'?4:2)*nn;
+      let nn = Math.max(1, Math.min(6, Math.round(num(tr && tr.n)||1)));
+      if(ctx.routineGrade==='bad') return; if(ctx.routineGrade==='mixed') nn = Math.max(1, Math.floor(nn/2));
+      w.lastUsed[k] = turnNo;
+      const g = (norm(tr.quality).toLowerCase()==='mentor'?4:2)*nn;
       addPractice(w, k, g); progAdd(w, k, g);
     });
     if(u.breakthrough && u.breakthrough.skill){
@@ -1131,13 +1213,13 @@ function applyUpdate(w, u, ctx){
       const t = TRAITS.find(function(x){ return u.traits[x]!=null && wordIdx(TRAIT_WORDS,u.traits[x])>=0 && wordIdx(TRAIT_WORDS,u.traits[x])!==wordIdx(TRAIT_WORDS,c.traits[x]); });
       if(t){ c.traits[t] = stepWord(TRAIT_WORDS, c.traits[t], u.traits[t]); w.lastTraitChange = turnNo; }
     }
-    if(w.prog && (u.advances_ladder===true || (ctx.routineText && /cultivat|meditat|breath|qi|train|practi|study|refin|temper|forge|drill/i.test(ctx.routineText)))){
+    if(w.prog && ctx.routineGrade!=='bad' && (u.advances_ladder===true || (ctx.routineText && /cultivat|meditat|breath|qi|train|practi|study|refin|temper|forge|drill/i.test(ctx.routineText)))){
       const g = ctx.routinePeriods ? Math.min(14, Math.round(ctx.routinePeriods*1.5)) : 1 + Math.min(6, Math.floor(out.days/5));
-      w.prog.pts += g;
+      w.prog.pts += (ctx.routineGrade==='mixed' ? Math.max(1,Math.floor(g/2)) : g);
     }
     applyBreakthrough(w, u, ctx.checks||[], out);
     progAuto(w, out);
-    if(u.lean && typeof u.lean==='object') Object.keys(u.lean).slice(0,2).forEach(function(k){
+    if(false && u.lean && typeof u.lean==='object') Object.keys(u.lean).slice(0,2).forEach(function(k){
       if(!AXES[k]) return; const d = num(u.lean[k])>0?1:num(u.lean[k])<0?-1:0;
       w.lean[k] = Math.max(-6, Math.min(6, (w.lean[k]||0)+d));
     });
@@ -1488,7 +1570,7 @@ function viewSettings(){
         h('p',{class:'muted small',text:'Stored only in this browser on this device. It is never included in backups.'})),
       h('div',{class:'field'}, h('label',{for:'gmodel',text:'Story model (writes each turn)'}), modelIn),
       h('div',{class:'field'}, h('label',{for:'garch',text:'Architect model (designs worlds, checks them, writes reports). Leave empty to use the story model.'}), archIn,
-        h('div',{class:'chips'}, toggleChip('Double-check new worlds with a second AI pass','worldCheck'))),
+        h('div',{class:'chips'}, toggleChip('Double-check new worlds with a second AI pass','worldCheck'), toggleChip('Let the world grow in the background','worldGrow'))),
       h('div',{class:'row'}, test, auto, find), status, modelList
     ] : [
       h('div',{class:'field'}, h('label',{for:'lurl',text:'Address'}), localUrl,
@@ -1514,7 +1596,7 @@ function viewSettings(){
     h('div',{class:'field'}, h('h2',{text:'Dice'}),
       h('p',{class:'muted small',text:'Every roll comes from your device\'s secure random generator and is made before the AI sees what you do. Each roll is saved with the turn. The AI cannot change it.'})),
     h('div',{class:'field'}, h('h2',{text:'Danger'}), erase),
-    h('p',{class:'muted small',text:'I.W.S version 3.1 (15 Dec)'})
+    h('p',{class:'muted small',text:'I.W.S version 4.0 (16 Dec)'})
   );
 }
 
@@ -1622,12 +1704,15 @@ function openPlay(id){
   const root = $('#play');
   P.title = h('b',{text:w.title}); P.when = h('span',{text:whenLine(w)});
   P.log = h('div',{class:'inner'});
-  P.input = h('textarea',{id:'action',rows:1,placeholder:'What do you do?','aria-label':'What do you do?',on:{
+  P.input = h('textarea',{id:'action',rows:1,placeholder:'Your intent…','aria-label':'What do you do?',on:{
     input:function(){ P.input.style.height='auto'; P.input.style.height=Math.min(P.input.scrollHeight,140)+'px'; },
     keydown:function(e){ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); submit(); } }}});
   P.send = h('button',{class:'btn primary',on:{click:submit}},'Send');
   P.routineBtn = h('button',{class:'btn quiet',type:'button','aria-label':'Run a routine over time',on:{click:showRoutine}},'⏩');
-  P.composer = h('div',{class:'composer'}, P.input, P.routineBtn, P.send);
+  P.tray = h('div',{class:'tray',hidden:true});
+  P.trayBtn = h('button',{class:'btn quiet',type:'button','aria-label':'Help me phrase my action',on:{click:function(){ P.tray.hidden=!P.tray.hidden; if(!P.tray.hidden) fillTray(); }}},'✍️');
+  P.decideBtn = h('button',{class:'btn quiet',type:'button','aria-label':'Let the character decide',on:{click:function(){ if(!P.busy) runTurn('(He decides what to do next, by his own nature and habits.)'); }}},'🧍');
+  P.composer = h('div',{class:'composer'}, P.input, P.trayBtn, P.decideBtn, P.routineBtn, P.send);
   P.strip = h('button',{class:'strip',type:'button',hidden:true,on:{click:showStatus}});
   P.scroller = h('div',{class:'log'}, P.log);
   root.replaceChildren(
@@ -1636,7 +1721,7 @@ function openPlay(id){
       h('div',{class:'ttl'},P.title,P.when),
       h('button',{class:'btn quiet',on:{click:showStatus}},'Status'),
       h('button',{class:'btn quiet',on:{click:showMenu},'aria-label':'More'},'⋯')),
-    P.strip, P.scroller, P.composer);
+    P.strip, P.scroller, P.tray, P.composer);
   updateStrip();
   root.hidden = false;
   try{ history.pushState({play:id},''); }catch(e){}
@@ -1676,6 +1761,7 @@ function scrollToNode(node){
 function setComposerState(){
   const w=P.w;
   P.composer.hidden = !!w.ended || !w.turns.length;
+  if(P.tray && P.composer.hidden) P.tray.hidden = true;
   P.input.disabled = P.busy; P.send.disabled = P.busy;
 }
 function setBusy(b){
@@ -1686,10 +1772,14 @@ function setBusy(b){
 }
 function turnNode(w, t, isLast){
   const kids = [];
-  if(t.action) kids.push(h('p',{class:'you',text:t.action}));
+  if(t.action){
+    const tk = norm(t.tookIt);
+    const took = tk ? h('p',{class:'took',hidden:true,text:'📖 '+tk}) : null;
+    kids.push(h('p',{class:'you'+(tk?' tap':''),text:t.action+(tk?'  ▾':''),on:tk?{click:function(){ took.hidden=!took.hidden; }}:{}}));
+    if(took) kids.push(took);
+  }
+  if(t.grade) kids.push(h('p',{class:'grade '+t.grade,text:t.grade==='good'?'✅ The routine went well':t.grade==='bad'?'❌ The routine went badly':'➖ The routine went so-so'}));
   if(t.n===0 && w.worldIntro) kids.push(h('details',{open:true}, h('summary',{text:'About this world'}), h('div',{class:'body story'}, paras(w.worldIntro))));
-  const ra = asArr(t.readAs);
-  if(ra.length>=2) kids.push(h('p',{class:'readas',text:'Read as: '+ra.map(function(x,i){return (i+1)+'. '+x;}).join('  ')}));
   const cs = checksOf(t);
   if(cs.length){
     kids.push(h('div',{class:'dicebox'}, cs.map(function(c){
@@ -1702,14 +1792,7 @@ function turnNode(w, t, isLast){
   if(settings.thoughts && norm(t.thoughts)) kids.push(h('p',{class:'thoughts',text:t.thoughts}));
   if(settings.showChanges && asArr(t.changes).length) kids.push(h('div',{class:'changes'}, t.changes.map(function(x){return h('span',{class:'pill',text:x});})));
   if(t.n>0 || t.routine) kids.push(rateRow(w,t));
-  if(isLast && settings.suggest && asArr(t.options).length && !w.ended){
-    kids.push(h('div',{class:'opts'}, h('h2',{text:'Ideas (or write your own)'}), t.options.slice(0,4).map(function(o){
-      const text = norm(o && o.text); if(!text) return null;
-      return h('button',{class:'opt',type:'button',on:{click:function(){
-        if(!P) return; P.tapped = o; P.input.value = text; P.input.dispatchEvent(new Event('input')); P.input.focus();
-      }}}, h('span',{class:'tag',text:o.kind==='say'?'💬':o.kind==='think'?'💭':(TRAIT_ICON[o.trait]||'•')}), h('span',{text:text}));
-    })));
-  }
+  if(asArr(t.nextUp).length && isLast && !w.ended) kids.push(h('p',{class:'nextup',text:'⏭ Still ahead: '+t.nextUp.join(' · ')}));
   return h('div',{class:'turn'},kids);
 }
 const DOWN_TAGS = ['Ignored what I did','Wrong dice result','Repetitive','Too much danger','Boring','Contradiction','Cliché names or ideas'];
@@ -1738,6 +1821,26 @@ function updateStrip(){
   const L = warnings(P.w);
   P.strip.hidden = !L.length;
   P.strip.textContent = L.length ? '⚠ '+L.join(' · ') : '';
+}
+function insertText(t){
+  const el = P.input, a = el.selectionStart==null?el.value.length:el.selectionStart, b = el.selectionEnd==null?a:el.selectionEnd;
+  const pre = el.value.slice(0,a), need = pre && !/\s$/.test(pre) ? ' ' : '';
+  el.value = pre+need+t+el.value.slice(b); el.dispatchEvent(new Event('input')); el.focus();
+  const pos = (pre+need+t).length; try{ el.setSelectionRange(pos,pos); }catch(e){}
+}
+function fillTray(){
+  const w=P.w;
+  const mk = function(label, text){ return h('button',{class:'chip',type:'button',on:{click:function(){ insertText(text); }}}, label); };
+  const reach = [];
+  w.npcs.filter(function(n){return n.status==='alive';}).slice(0,4).forEach(function(n){ reach.push(mk('👤 '+n.name, n.name)); });
+  w.projects.filter(function(x){return x.at<x.stages;}).slice(0,3).forEach(function(x){ reach.push(mk('🏗 '+x.name, x.name)); });
+  w.threads.slice(0,3).forEach(function(x){ reach.push(mk('❓ '+norm(x).slice(0,28), norm(x).slice(0,40))); });
+  w.items.slice(0,3).forEach(function(x){ reach.push(mk('🎒 '+x, x)); });
+  P.tray.replaceChildren(
+    h('p',{class:'small muted',text:'Write your intent: what you want, how, and your limit. Tap to start a sentence.'}),
+    h('div',{class:'chips'}, [mk('🎯 I want to','I want to '),mk('🧭 My plan:','My plan: '),mk('⚠️ I avoid','I avoid '),mk('🔍 I check','I check '),mk('🗣 I say','I say, “'),mk('⏳ For as long as','for as long as ')]),
+    reach.length ? h('p',{class:'small muted',text:'In reach right now'}) : null,
+    reach.length ? h('div',{class:'chips'}, reach) : null);
 }
 function dropOldOptions(){ P.log.querySelectorAll('.opts').forEach(function(el){ el.remove(); }); }
 function errorNode(msg, retry){
@@ -1862,14 +1965,14 @@ async function runTurn(action){
     const before = snap(w);
     let reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,null,X));
     const need = splitActions(action).length;
-    if(need>=2 && asArr(reply.read_as).filter(function(x){return norm(x);}).length < need){
+    if(need>=2 && asArr(reply.read_as).filter(function(x){return norm(x);}).length + asArr(reply.next_up).filter(function(x){return norm(x);}).length < need){
       logFeedback('auto','Missed actions: the player gave '+need+' parts but the AI read '+asArr(reply.read_as).length+'. The turn was rewritten.',{action:action});
       reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,null,Object.assign({},X,{miss:true})));
     }
     const defs0 = asArr(reply.checks).length ? asArr(reply.checks) : (reply.check && typeof reply.check==='object' ? [reply.check] : []);
     const nActs = Math.max(asArr(reply.read_as).filter(function(x){return norm(x);}).length, need>=2?need:0);
     const defs = defs0.filter(function(d){return d && typeof d==='object';}).slice(0, Math.min(3, nActs>0?nActs:3));
-    const checks = defs.map(function(d,i){ const c=resolveCheck(w, d, rolls[i]); c.result = norm(d.result).slice(0,180); return c; });
+    const checks = defs.map(function(d,i){ const c=resolveCheck(w, d, rolls[i]); c.result = norm(d.result).slice(0,180); c.purpose = norm(d.purpose).toLowerCase(); return c; });
     const bad = checks.some(function(c,i){ return normOutcome(defs[i].claimed_outcome)!==c.outcome; });
     if(checks.length && bad){
       logFeedback('auto','Dice mismatch: the AI claimed '+checks.map(function(c,i){return '"'+normOutcome(defs[i].claimed_outcome)+'"';}).join(', ')+' but the dice gave '+checks.map(function(c){return '"'+c.outcome+'"';}).join(', ')+'. The story was rewritten.',{action:action});
@@ -1892,15 +1995,18 @@ async function runTurn(action){
     const condBefore = {cond: w.character.condition.map(function(x){return x.text;})};
     const out = applyUpdate(w, reply, {opening:false, checks:checks});
     updateTension(w, checks, out.days, condBefore, evt?4:0);
+    w.nextUp = asArr(reply.next_up).map(norm).filter(Boolean).slice(0,6);
+    const fade = fadeSkills(w);
     if(X.seed){ w.usedSeeds.push(X.seed); w.lastSeedTurn = w.turns.length; }
     if(P.tapped && P.tapped.lean && norm(P.tapped.text)===action && w.turns.length-(w.lastLean||-9)>=2){ const L=P.tapped.lean; w.lean[L.axis]=Math.max(-6,Math.min(6,(w.lean[L.axis]||0)+L.dir)); w.lastLean=w.turns.length; }
     P.tapped=null;
     if(norm(reply.issue)) logFeedback('ai', reply.issue, {action:action});
     const changes = diffSnap(before, snap(w), w);
     if(out.days>=1/24) changes.unshift('Time passed: '+fmtDuration(out.days));
-    if(out.rankUp) changes.unshift('Advanced: '+out.rankUp);
+    if(out.rankUp) changes.unshift('⬆️ Advanced: '+out.rankUp);
     out.progMsgs.forEach(function(m){ changes.unshift(m); });
-    const t = {n:w.turns.length, action:action, beat:norm(reply.beat).slice(0,120), narration:norm(reply.narration), thoughts:norm(reply.thoughts), options:cleanOptions(reply.options), checks:checks, changes:changes.slice(0,12), event:evt||'', readAs:asArr(reply.read_as).map(norm).filter(Boolean).slice(0,6), phase:phaseNow, tension:w.tension, at:Date.now()};
+    out.projMsgs.concat(fade).forEach(function(m){ changes.push(m); });
+    const t = {n:w.turns.length, action:action, beat:norm(reply.beat).slice(0,120), narration:norm(reply.narration), thoughts:norm(reply.thoughts), options:cleanOptions(reply.options), checks:checks, changes:changes.slice(0,12), event:evt||'', readAs:asArr(reply.read_as).map(norm).filter(Boolean).slice(0,6), tookIt:norm(reply.mc_took_it).slice(0,200), nextUp:w.nextUp.slice(), phase:phaseNow, tension:w.tension, at:Date.now()};
     w.turns.push(t); w.sinceSummary = (w.sinceSummary||0)+1;
     if(norm(reply.summary)) w.sinceSummary = 0;
     G.turnsSinceExport++; saveGlobal();
@@ -1908,7 +2014,7 @@ async function runTurn(action){
     P.rolls = null; P.evt = undefined; P.x = undefined;
     P.when.textContent = whenLine(w); updateStrip();
     setBusy(false);
-    dropOldOptions();
+    dropOldOptions(); growWorld(w);
     const node = turnNode(w,t,true);
     you.replaceWith(node);
     announce(out); scrollToNode(node);
@@ -1992,70 +2098,95 @@ function showStatus(){
   const w=P.w, c=w.character;
   const body = h('div',{});
   const tabs = h('div',{class:'tabs',role:'tablist'});
-  const names = ['Now','Self','World','People','Log'];
+  const names = [['Me','🧍 Me'],['Now','🎯 Now'],['Around','🌍 Around'],['Menu','📜 More']];
   const sec = function(title, kids, open){ return (kids && (!Array.isArray(kids) || kids.length)) ? dsec(title, kids, '', !!open) : null; };
   const ul = function(a){ return h('ul',{class:'plain'}, a.map(function(x){return h('li',{text:x});})); };
+  const abil = Object.keys(c.abilities);
   const views = {
-    Now: function(){
+    Me: function(){
       const cond = c.condition.slice().sort(function(a,b){return sevRank(b.severity)-sevRank(a.severity);});
       const yl = yearsLeft(w);
-      const skills = Object.keys(c.skills).sort(function(a,b){return wordIdx(SKILL_WORDS,c.skills[b])-wordIdx(SKILL_WORDS,c.skills[a]);}).slice(0,3);
-      const goal = w.arc && w.arc.goal ? w.arc.goal : w.goals[0];
+      const skills = Object.keys(c.skills).sort(function(a,b){return wordIdx(SKILL_WORDS,c.skills[b])-wordIdx(SKILL_WORDS,c.skills[a]);});
       const warn = warnings(w);
+      const lean = leanWords(w.lean);
       return [
         h('div',{}, h('b',{text:c.name||'Your character'}), c.concept?h('span',{class:'muted',text:' — '+c.concept}):null),
         h('p',{class:'muted small',text:[w.when, typeof c.age==='number'?'Age '+Math.floor(c.age):'', w.elapsedDays>0?fmtDuration(w.elapsedDays)+' in':''].filter(Boolean).join(' · ')}),
-        w.prog ? h('div',{}, h('p',{},h('b',{text:w.prog.name+': '}), w.prog.levels[w.prog.idx], h('span',{class:'muted',text:' · '+progWord(w.prog)})),
+        w.prog ? h('div',{}, h('p',{},h('b',{text:'⚡ '+w.prog.name+': '}), w.prog.levels[w.prog.idx], h('span',{class:'muted',text:' · '+progWord(w.prog)})),
           w.prog.idx<w.prog.levels.length-1 ? h('div',{class:'kv'}, h('span',{text:'Toward '+w.prog.levels[w.prog.idx+1]}), h('span',{class:'meter',text:dots(Math.min(10,Math.round(10*w.prog.pts/progNeed(w.prog.idx))),10),'aria-label':w.prog.pts+' of '+progNeed(w.prog.idx)+' points'})) : null,
-          w.prog.idx<w.prog.levels.length-1 ? h('p',{class:'muted small',text:w.prog.pts+' of '+progNeed(w.prog.idx)+' points'+(progGate(w.prog,w.prog.idx+1)?'. The next step is a breakthrough: it needs the points and a successful risky attempt.':'. Reaching the points advances you by itself.')}) : null) : null,
-        w.base ? h('p',{},h('b',{text:'Home: '}), w.base) : null,
-        cond.length ? h('div',{}, h('b',{text:'Condition: '}), cond.slice(0,3).map(function(x){return x.text+(x.severity!=='light'?' ('+x.severity+')':'');}).join('; '), cond.length>3?h('span',{class:'muted',text:'  +'+(cond.length-3)+' minor'}):null) : h('p',{class:'muted',text:'Unhurt.'}),
-        Object.keys(w.needs).length ? h('div',{}, Object.keys(w.needs).map(function(k){ const i=Math.max(0,LEVELS.indexOf(c.resources[k])); return h('div',{class:'kv'},h('span',{text:cap1(k)}),h('span',{class:'meter',text:dots(i+1,4),'aria-label':LEVELS[i]})); })) : null,
-        skills.length ? h('div',{}, h('b',{text:'Best skills'}), skills.map(function(k){ return h('div',{class:'kv'},h('span',{text:k}),h('span',{class:'meter',text:dots(wordIdx(SKILL_WORDS,c.skills[k])+1,SKILL_WORDS.length),'aria-label':c.skills[k]})); })) : null,
-        goal ? h('p',{},h('b',{text:'Now: '}), goal, w.arc?h('span',{class:'muted',text:'  (chapter: '+w.arc.title+')'}):null) : null,
-        (warn.length||(yl!==null&&c.lifespan&&yl<=c.lifespan*0.15)) ? h('p',{style:'color:var(--danger)',text:'⚠ '+warn.concat(yl!==null&&c.lifespan&&yl<=c.lifespan*0.15?['old age is close']:[]).join(' · ')}) : null,
-        w.items.length ? h('p',{},h('b',{text:'Carrying: '}), w.items.slice(0,5).join(', '), w.items.length>5?h('span',{class:'muted',text:'  +'+(w.items.length-5)+' more (Self)'}):null) : null
+          w.prog.idx<w.prog.levels.length-1 ? h('p',{class:'muted small',text:progGate(w.prog,w.prog.idx+1)?'The next step is a breakthrough: it needs the points and a risky attempt that succeeds.':'Reaching the points advances you by itself.'}) : null) : null,
+        h('div',{}, h('b',{text:'❤️ Condition: '}), cond.length ? cond.slice(0,3).map(function(x){return x.text+(x.severity!=='light'?' ('+x.severity+')':'');}).join('; ') : 'unhurt', cond.length>3?h('span',{class:'muted',text:'  +'+(cond.length-3)+' minor'}):null),
+        Object.keys(w.needs).length ? h('div',{}, Object.keys(w.needs).map(function(k){ const i=Math.max(0,LEVELS.indexOf(c.resources[k])); return h('div',{class:'kv'},h('span',{text:'🍞 '+cap1(k)}),h('span',{class:'meter',text:dots(i+1,4),'aria-label':LEVELS[i]})); })) : null,
+        (warn.length||(yl!==null&&c.lifespan&&yl<=c.lifespan*0.15)) ? h('p',{style:'color:var(--danger)',text:'⚠️ '+warn.concat(yl!==null&&c.lifespan&&yl<=c.lifespan*0.15?['old age is close']:[]).join(' · ')}) : null,
+        (skills.length||abil.length) ? h('div',{}, h('b',{text:'🛠 Skills'}),
+          skills.map(function(k){ return h('div',{class:'kv'},h('span',{text:k}),h('span',{},h('span',{class:'meter',text:dots(wordIdx(SKILL_WORDS,c.skills[k])+1,SKILL_WORDS.length),'aria-label':c.skills[k]}),h('span',{class:'muted small',text:'  '+skillProgress(w,k)}))); }),
+          abil.map(function(k){ return h('div',{class:'kv'},h('span',{text:'✨ '+k}),h('span',{class:'muted small',text:norm(c.abilities[k]).slice(0,60)})); })) : null,
+        h('div',{}, h('b',{text:'🧭 Nature: '}), lean.length?lean.map(cap1).join(', '):'still forming', w.habits.length?h('p',{class:'muted small',text:'Habits: '+w.habits.join('; ')}):null),
+        h('div',{}, Object.keys(c.traits).map(function(k){ return h('span',{class:'pill',text:k+' '+c.traits[k]}); })),
+        w.base ? h('p',{},h('b',{text:'🏠 Home: '}), w.base) : null,
+        w.items.length ? h('p',{},h('b',{text:'🎒 '}), w.items.slice(0,8).join(', '), w.items.length>8?h('span',{class:'muted',text:'  +'+(w.items.length-8)+' more'}):null) : null
       ];
     },
-    Self: function(){
-      const resOther = {}; Object.keys(c.resources).forEach(function(k){ if(!w.needs[k]) resOther[k]=c.resources[k]; });
-      const lean = leanWords(w.lean);
-      return [
-        sec('Traits', kvRows(c.traits), true),
-        sec('Skills', kvRows(c.skills, function(k,v){ return v+' · '+skillProgress(w,k); }), true),
-        sec('Abilities', kvRows(c.abilities), false),
-        sec('Resources', kvRows(resOther), false),
-        sec('Items', w.items.length?ul(w.items):null, false),
-        sec('How you act', lean.length?ul(lean.map(cap1)):null, false),
-        sec('Condition (all)', c.condition.length?ul(c.condition.map(function(x){return x.text+' ('+x.severity+')';})):null, false)
-      ];
-    },
-    World: function(){
-      return [
-        w.prog ? dsec(w.prog.name, h('div',{}, h('p',{class:'muted small',text:'Points come from practice that matches: '+(w.prog.fedBy.join(', ')||'any related skill')+'. '+w.prog.pts+' of '+(w.prog.idx<w.prog.levels.length-1?progNeed(w.prog.idx):0)+' now.'}), w.prog.levels.map(function(l,i){ return h('div',{class:'kv'},h('span',{text:(i===w.prog.idx?'▶ ':'')+l}),h('span',{class:'muted',text:i<w.prog.idx?'done':i===w.prog.idx?progWord(w.prog):''})); })), '', true) : null,
-        bibleNodes(w),
-        sec('Reputation', kvRows(w.reputation), false)
-      ];
-    },
-    People: function(){
+    Now: function(){
+      const goal = w.arc && w.arc.goal ? w.arc.goal : w.goals[0];
       const alive = w.npcs.filter(function(n){return n.status==='alive';});
-      const gone = w.npcs.filter(function(n){return n.status!=='alive';});
-      const rel = alive.map(function(n){ return h('div',{class:'kv'},h('span',{text:n.name+(typeof n.age==='number'?' ('+Math.floor(n.age)+')':'')}),h('span',{text:[n.bond,n.attitude].filter(Boolean).join(', ')})); });
-      return [ rel.length?dsec('Known',rel,'',true):h('p',{class:'muted',text:'No one yet.'}), gone.length?dsec('Gone',ul(gone.map(function(n){return n.name+' ('+n.status+')';})),'',false):null ];
+      const open = w.projects.filter(function(x){return x.at<x.stages;}), done = w.projects.filter(function(x){return x.at>=x.stages;});
+      return [
+        goal ? h('p',{},h('b',{text:'🎯 '}), goal, w.arc?h('span',{class:'muted',text:'  (chapter: '+w.arc.title+')'}):null) : h('p',{class:'muted',text:'No set goal. Do what you want.'}),
+        w.goals.length>1 ? ul(w.goals.slice(1,4)) : null,
+        open.length ? h('div',{}, h('b',{text:'🏗 Projects'}), open.map(function(x){ return h('div',{class:'kv'},h('span',{text:x.name}),h('span',{class:'meter',text:dots(x.at,x.stages)})); })) : null,
+        done.length ? h('p',{class:'muted small',text:'✅ Finished: '+done.map(function(x){return x.name;}).join(', ')}) : null,
+        alive.length ? h('div',{}, h('b',{text:'👤 People'}), alive.slice(0,8).map(function(n){ return h('div',{class:'kv'},h('span',{text:n.name}),h('span',{text:[n.bond,n.attitude].filter(Boolean).join(', ')})); })) : null,
+        w.threads.length ? h('div',{}, h('b',{text:'❓ Open questions'}), ul(w.threads.slice(0,5))) : null,
+        w.nextUp.length ? h('p',{class:'nextup',text:'⏭ Still ahead: '+w.nextUp.join(' · ')}) : null
+      ];
     },
-    Log: function(){
+    Around: function(){
+      return [ bibleNodes(w), sec('🤝 Reputation', kvRows(w.reputation), false) ];
+    },
+    Menu: function(){
       const rows = w.turns.filter(function(t){return t.beat;}).slice(-30).reverse().map(function(t){ return h('div',{class:'kv'},h('span',{text:'Turn '+t.n}),h('span',{text:t.beat})); });
       return [
-        sec('Goals', w.goals.length?ul(w.goals):null, true),
+        h('p',{class:'muted small',text:'Things you rarely need. Everything is kept for review.'}),
         sec('Deeds', w.deeds.length?ul(w.deeds.slice(-15).reverse()):null, false),
         sec('Achievements', w.achievements.length?ul(w.achievements.map(function(a){return a.name+(a.what?': '+a.what:'');})):null, false),
-        sec('Journal', rows.length?rows:null, false)
+        sec('Journal', rows.length?rows:null, false),
+        sec('The world shifted', w.bg.length?ul(w.bg.slice(-10).reverse().map(function(x){return 'Turn '+x.turn+': '+x.note;})):null, false)
       ];
     }
   };
   const show = function(n){ tabs.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.t===n)); }); body.replaceChildren(h('div',{class:'field'},views[n]())); };
-  names.forEach(function(n){ tabs.append(h('button',{class:'chip',type:'button',role:'tab','data-t':n,on:{click:function(){ show(n); }}},n)); });
-  openSheet('Status', h('div',{class:'field'}, tabs, body)); show('Now');
+  names.forEach(function(n){ tabs.append(h('button',{class:'chip',type:'button',role:'tab','data-t':n[0],on:{click:function(){ show(n[0]); }}},n[1])); });
+  openSheet('Status', h('div',{class:'field'}, tabs, body)); show('Me');
+}
+const GROW_RULES = 'You are the world-builder of an ongoing interactive novel. You only ADD to the world; you never change or remove what exists and you never contradict what happened. Add a few things that deepen the world and fit the genre, the existing laws and what the player has been doing, so the world feels bigger and more real over time. Reply with ONE JSON object: {"note":string (one plain sentence about what changed in the world),"bible_add":{"laws":[],"regions":[{"name","what"}],"factions":[{"name","aims","strength"}],"figures":[{"name","role","where"}],"places":[{"name","what"}]},"seeds":[{"title","stakes"}],"threads":[string]}. Add at most 5 entries in total across bible_add, at most 3 seeds and at most 2 threads. Make new things connect to existing factions and figures. Names must not repeat existing ones or these overused names: '+BAN_NAMES+'.';
+async function growWorld(w){
+  try{
+    if(!settings.worldGrow || w.ended || w.stage!=='ready') return;
+    const n = w.turns.length;
+    if(n < 8 || n - (w.lastGrow||0) < 12) return;
+    w.lastGrow = n; saveWorld(w);
+    const B = w.bible;
+    const user = 'WORLD: '+w.title+'. '+w.premise+'\nGENRES: '+w.genres.join(', ')+'\nLAWS: '+B.laws.join(' | ')
+      +'\nEXISTING NAMES: '+['regions','factions','figures','places'].map(function(k){return asArr(B[k]).map(function(x){return x.name;}).join(', ');}).join(' / ')
+      +(w.prog?'\nPOWER LADDER: '+w.prog.levels.join(' > ')+' (character: '+w.prog.levels[w.prog.idx]+')':'')
+      +'\nSTORY SO FAR: '+(w.summary||'')+'\nRECENT BEATS: '+w.turns.slice(-12).map(function(t){return t.beat;}).filter(Boolean).join('; ')
+      +'\nOPEN THREADS: '+w.threads.join('; ')+'\nPLAYER LIKED: '+w.turns.filter(function(t){return t.rating&&t.rating.v>0;}).slice(-4).map(function(t){return t.beat;}).join('; ')
+      +'\nPLAYER DISLIKED: '+w.turns.filter(function(t){return t.rating&&t.rating.v<0;}).slice(-4).map(function(t){return t.beat+' ('+t.rating.tag+')';}).join('; ')
+      +'\n\nReply with the JSON object only.';
+    const r = await askJSON(GROW_RULES, user, 'architect');
+    const before = ['regions','factions','figures','places'].reduce(function(a,k){return a+asArr(B[k]).length;},0)+B.laws.length;
+    const add = r && r.bible_add && typeof r.bible_add==='object' ? r.bible_add : {};
+    const cap = {}; let left = 5;
+    ['laws','regions','factions','figures','places'].forEach(function(k){ cap[k] = asArr(add[k]).slice(0,left); left -= cap[k].length; if(left<0) left=0; });
+    mergeBible(w, cap, false);
+    const after = ['regions','factions','figures','places'].reduce(function(a,k){return a+asArr(w.bible[k]).length;},0)+w.bible.laws.length;
+    asArr(r.seeds).slice(0,3).forEach(function(x){ const t = typeof x==='object' ? [norm(x&&x.title),norm(x&&x.stakes)].filter(Boolean).join(' — ') : norm(x); if(t && w.seeds.indexOf(t)<0) w.seeds.push(t); });
+    w.seeds = w.seeds.slice(-24);
+    asArr(r.threads).slice(0,2).map(norm).filter(Boolean).forEach(function(t){ if(w.threads.length<8 && w.threads.indexOf(t)<0) w.threads.push(t); });
+    const made = after-before;
+    if(made>0){ w.bg.push({turn:n, note:norm(r.note).slice(0,160)||'New things took shape.', count:made}); w.bg = w.bg.slice(-20); saveWorld(w); toast('The world shifted', (norm(r.note)||'New things took shape.')+' ('+made+' new)'); }
+  }catch(e){ /* background work: never bother the player */ }
 }
 function showRoutine(){
   if(!P || P.busy || P.w.ended) return;
@@ -2083,7 +2214,7 @@ async function runRoutine(text, days){
       + '\n\nROUTINE: the character repeats this for '+label+': '+text
       + '\n\nPERIODS (the app rolled these; each period is a '+per.unit+'):\n'+per.list.map(function(x,i){ return (i+1)+'. '+(x.event?x.size+' event: '+x.event:'nothing eventful'); }).join('\n')
       + '\n\nROUTINE ITEMS (address EVERY one, each with a concrete result: what was made, found or learned, quantities, how the skill or ladder moved, what it cost):\n'+(splitActions(text).map(function(t,i){return (i+1)+'. '+t;}).join('\n')||text)
-      + '\n\nRolled events are suggestions: adapt them so they make sense in this place (an isolated spot gets weather, animals, finds or traces, not crowds). Set "advances_ladder" to true if any item practices the progression ladder, and update "base" with what was built or stored.'
+      + '\n\nRolled events are suggestions: adapt them so they make sense in this place (an isolated spot gets weather, animals, finds or traces, not crowds). Set "advances_ladder" to true if any item practices the progression ladder, update "base" with what was built or stored, report work with an end in "projects", and set "grade" to "good", "mixed" or "bad" for how the routine went overall (be honest: a failed routine gets no growth). The story and the grade must agree.'
       + '\n\nWrite a MONTAGE of about 320 to 420 words with specific scenes, names and numbers, not vague summary: short paragraphs, only periods where something happens; show aging, skills improving, relationships changing, money and supplies. Do not narrate each day. Use the rolled events; "minor" events are small texture. If a major event would stop the routine (injury, a threat, a discovery), set "interrupt":{"period":number,"why":string} and end the montage there at that moment. Use "time_passed" for the time actually covered, "training" entries with "n" = number of periods practiced (1 to 6), update resources, condition, items and npcs. No checks. Include "narration","thoughts","options","beat","when", and "read_as":[one item].\n\nReply with the JSON object only.';
     let reply = await askJSON(sys, user);
     if(!norm(reply.narration)) throw new AppErr('The AI reply had no story text. Tap Retry.');
@@ -2093,18 +2224,19 @@ async function runRoutine(text, days){
     reply.time_passed = covered+' days';
     const condBefore = {cond: w.character.condition.map(function(x){return x.text;})};
     const phaseNow = w.phase;
-    const out = applyUpdate(w, reply, {opening:false, checks:[], routineText:text, routinePeriods:per.list.length});
+    const out = applyUpdate(w, reply, {opening:false, checks:[], routineText:text, routinePeriods:per.list.length, routineGrade:(['good','mixed','bad'].indexOf(norm(reply.grade).toLowerCase())>=0?norm(reply.grade).toLowerCase():'mixed')});
     const big = per.list.filter(function(x){return x.size==='major' && x.event;}).length;
     updateTension(w, [], 0, condBefore, it? 35 : big*8);
     if(!it) { w.phase = 'relax'; w.phaseRun = 0; }
     const changes = diffSnap(before, snap(w), w);
     changes.unshift('Time passed: '+fmtDuration(out.days));
-    if(out.rankUp) changes.unshift('Advanced: '+out.rankUp);
-    const t = {n:w.turns.length, action:action, routine:true, beat:norm(reply.beat).slice(0,120), narration:norm(reply.narration), thoughts:norm(reply.thoughts), options:cleanOptions(reply.options), checks:[], changes:changes.slice(0,12), event:'', readAs:[], phase:phaseNow, tension:w.tension, interrupted:it||0, at:Date.now()};
+    if(out.rankUp) changes.unshift('⬆️ Advanced: '+out.rankUp);
+    out.projMsgs.forEach(function(m){ changes.push(m); });
+    const t = {n:w.turns.length, action:action, routine:true, beat:norm(reply.beat).slice(0,120), narration:norm(reply.narration), thoughts:norm(reply.thoughts), options:cleanOptions(reply.options), checks:[], changes:changes.slice(0,12), event:'', readAs:[], grade:(['good','mixed','bad'].indexOf(norm(reply.grade).toLowerCase())>=0?norm(reply.grade).toLowerCase():'mixed'), phase:phaseNow, tension:w.tension, interrupted:it||0, at:Date.now()};
     w.turns.push(t); w.sinceSummary = (w.sinceSummary||0)+1;
     if(norm(reply.summary)) w.sinceSummary = 0;
     saveWorld(w); P.when.textContent = whenLine(w); updateStrip();
-    setBusy(false); dropOldOptions();
+    setBusy(false); dropOldOptions(); growWorld(w);
     const node = turnNode(w,t,true); you.replaceWith(node); announce(out); scrollToNode(node);
   }catch(e){
     setBusy(false); logFeedback('auto','Problem during a routine: '+(e&&e.message||'unknown'),{action:action});
