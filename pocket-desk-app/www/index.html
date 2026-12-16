@@ -177,7 +177,7 @@ function dueLabel(n,short){
 /* ---- data ---- */
 function migrate(d){
   d.folders=d.folders||[];d.items=(d.items||[]).filter(i=>!/\(example\)$/.test(i.title||''));
-  d.items.forEach(i=>{if(i.type==='list'){i.rows=i.rows||[];i.rows.forEach((r,ix)=>{if(!r.created)r.created=(i.updated||Date.now())-(i.rows.length-ix)*1000;if(r.due===undefined)r.due=null})}});
+  d.items.forEach(i=>{if(i.type==='list'){i.rows=i.rows||[];i.rows.forEach((r,ix)=>{if(!r.created)r.created=(i.updated||Date.now())-(i.rows.length-ix)*1000;if(r.due===undefined)r.due=null});if(i.rows.some(r=>r.due))i.goal=true}});
   if(d.timers){d.timers.filter(t=>!/^Example:/.test(t.title||'')).forEach(t=>d.items.push({id:t.id,type:'timer',title:t.title,folder:null,updated:t.created||Date.now(),target:t.target,created:t.created||Date.now()}));delete d.timers}
   if(d.journal){if(d.journal.length)d.items.push({id:uid(),type:'journal',title:'Journal',folder:null,updated:Date.now(),entries:d.journal});delete d.journal}
   delete d.usage;delete d.goal;d.v=2;return d;
@@ -259,7 +259,7 @@ function workshopHTML(){
   h+=items.map(i=>{
     if(i.type==='timer')return timerCard(i);
     let label='',sum='';
-    if(i.type==='list'){label='List';const o=i.rows.filter(r=>!r.done).length,d=i.rows.length-o;sum=o+' open'+(d?' · '+d+' done':'')}
+    if(i.type==='list'){label=i.goal?'Goal list':'List';const o=i.rows.filter(r=>!r.done).length,d=i.rows.length-o;sum=o+' open'+(d?' · '+d+' done':'')}
     if(i.type==='note'){label='Note';sum=(i.body||'').replace(/\s+/g,' ').slice(0,90)||'Empty'}
     if(i.type==='journal'){label='Journal';const n=i.entries.length;sum=n+(n===1?' entry':' entries')}
     return '<button class="card" data-act="open" data-id="'+i.id+'"><div class="cap">'+label+'</div><h3>'+esc(i.title||'Untitled')+'</h3><p>'+esc(sum)+'</p></button>';
@@ -319,7 +319,7 @@ function addSheet(){
   const f=curFolder();
   const o=(a,t,d)=>'<button class="opt" data-act="'+a+'"><b>'+t+'</b><span>'+d+'</span></button>';
   sheet('<h2>Add'+(f?' to '+esc(f.name):'')+'</h2><div class="opts">'+(f?'':o('new-folder','Folder','Group lists and notes'))+
-    o('new-list','List','Tasks to tick off, with days')+o('new-note','Note','Free writing')+o('new-journal','Journal','Dated entries')+o('new-timer','Timer','Count down to a date')+'</div>');
+    o('new-list','List','Quick tasks to tick off')+o('new-goal','Goal list','Tasks with days to finish each')+o('new-note','Note','Free writing')+o('new-journal','Journal','Dated entries')+o('new-timer','Timer','Count down to a date')+'</div>');
 }
 function folderSheet(f){
   sheet('<form data-submit="save-folder" data-id="'+(f?f.id:'')+'"><h2>'+(f?'Folder':'New folder')+'</h2><label for="fname">Name</label>'+
@@ -353,7 +353,7 @@ function openEditor(id){
   const it=getItem(id);if(!it)return;ui.open=id;ui.showDone=false;
   let body='';
   if(it.type==='note')body='<textarea id="ebody" class="field" placeholder="Start writing">'+esc(it.body)+'</textarea>';
-  if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off"><input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in"><button class="btn primary">Add</button></form><div id="rows"></div>';
+  if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off">'+(it.goal?'<input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in">':'')+'<button class="btn primary">Add</button></form><div id="rows"></div>';
   if(it.type==='journal')body='<textarea id="jt" class="field" style="min-height:110px" placeholder="Write today\'s entry"></textarea><div class="acts"><button class="btn primary grow" data-act="jsave">Save entry</button></div><div id="entries"></div>';
   $('#editor').innerHTML='<div class="inner"><div class="edbar"><button class="btn" data-act="close">Back</button><button class="btn danger" data-act="del" data-kind="item" data-id="'+id+'">Delete</button></div>'+
     '<input id="etitle" class="etitle" placeholder="Title" value="'+esc(it.title)+'">'+body+
@@ -363,9 +363,9 @@ function openEditor(id){
   if(it.type==='journal')entries();
   if(it.fresh)setTimeout(()=>{const t=$('#etitle');if(t)t.focus()},30);
 }
-function rowHTML(r){
+function rowHTML(r,goal){
   let chip='';
-  if(!r.done){
+  if(goal&&!r.done){
     if(r.due){const n=daysLeft(r.due);chip='<button class="dchip'+(n<0?' late':n===0?' today':'')+'" data-act="days" data-r="'+r.id+'">'+dueLabel(n)+'</button>'}
     else chip='<button class="dchip none" data-act="days" data-r="'+r.id+'">+ days</button>';
   }
@@ -376,11 +376,11 @@ function rows(){
   const it=getItem(ui.open);if(!it)return;
   const open=it.rows.filter(r=>!r.done).sort((a,b)=>a.created-b.created);
   const done=it.rows.filter(r=>r.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  let h=open.map(rowHTML).join('');
+  let h=open.map(r=>rowHTML(r,it.goal)).join('');
   if(!open.length&&it.rows.length)h='<p class="muted" style="margin-top:10px">Nothing open.</p>';
   if(done.length){
     h+='<button class="donebar" data-act="showdone" aria-expanded="'+ui.showDone+'"><span>Done ('+done.length+')</span><span>'+(ui.showDone?'Hide':'Show')+'</span></button>';
-    if(ui.showDone)h+=done.map(rowHTML).join('')+'<div class="hint"><button class="btn sm" data-act="clear-done">Clear done</button></div>';
+    if(ui.showDone)h+=done.map(r=>rowHTML(r,it.goal)).join('')+'<div class="hint"><button class="btn sm" data-act="clear-done">Clear done</button></div>';
   }
   $('#rows').innerHTML=h;
 }
@@ -403,9 +403,9 @@ function closeEditor(){
 }
 
 /* ---- actions ---- */
-function newItem(type){
+function newItem(type,goal){
   const it={id:uid(),type:type,title:'',folder:ui.folder,updated:Date.now(),fresh:true};
-  if(type==='list')it.rows=[];if(type==='note')it.body='';if(type==='journal')it.entries=[];
+  if(type==='list'){it.rows=[];if(goal)it.goal=true}if(type==='note')it.body='';if(type==='journal')it.entries=[];
   db.items.push(it);closeSheet();openEditor(it.id);
 }
 function act(a,b){
@@ -419,6 +419,7 @@ function act(a,b){
     case 'open':{const x=getItem(b.dataset.id);if(!x)break;if(x.type==='timer')timerSheet(x);else openEditor(x.id);break}
     case 'new-folder':folderSheet(null);break;
     case 'new-list':case 'new-note':case 'new-journal':newItem(a.slice(4));break;
+    case 'new-goal':newItem('list',true);break;
     case 'new-timer':timerSheet(null);break;
     case 'sheet-close':closeSheet();break;
     case 'close':closeEditor();break;
@@ -460,9 +461,9 @@ document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,k=f.dataset.submit;
   if(k==='add-row'){
     const inp=$('#newrow'),v=inp.value.trim();if(!v)return;
-    const dv=$('#newdays').value,it=getItem(ui.open);
+    const nd=$('#newdays'),dv=nd?nd.value:'',it=getItem(ui.open);
     it.rows.push({id:uid(),text:v,done:false,created:Date.now(),due:dv!==''&&+dv>=0?dueIn(Math.floor(+dv)):null});
-    touch(it);rows();inp.value='';$('#newdays').value='';inp.focus();
+    touch(it);rows();inp.value='';if(nd)nd.value='';inp.focus();
   }
   if(k==='save-days'){
     const it=getItem(ui.open),r=it&&it.rows.find(x=>x.id===f.dataset.r),dv=$('#dd').value;
