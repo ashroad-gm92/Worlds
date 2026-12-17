@@ -17,8 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Reads phone-wide app usage through UsageStatsManager (needs Usage access). */
+/** Phone-wide app usage from UsageStatsManager (needs Usage access). */
 public class UsageHelper {
+    // Event types (numeric so they work on every Android version)
+    private static final int RESUMED = 1, PAUSED = 2, STOPPED = 23, SCREEN_OFF = 16, SHUTDOWN = 26;
 
     public static boolean hasAccess(Context c) {
         try {
@@ -33,30 +35,55 @@ public class UsageHelper {
         }
     }
 
-    /** Foreground milliseconds per package between start and end. */
-    @SuppressWarnings("deprecation")
+    /**
+     * Foreground milliseconds per package between start and end.
+     * A session ends when the app pauses, when the screen turns off, or at shutdown,
+     * so apps left "open" behind a locked screen are not counted.
+     */
     public static Map<String, Long> perApp(Context c, long start, long end) {
         Map<String, Long> res = new HashMap<>();
         UsageStatsManager m = (UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE);
-        UsageEvents ev = m.queryEvents(start, end);
-        Map<String, Long> open = new HashMap<>();
+        UsageEvents ev = m.queryEvents(start - 12L * 3600000L, end);
+        Map<String, Set<String>> acts = new HashMap<>();
+        Map<String, Long> since = new HashMap<>();
         UsageEvents.Event e = new UsageEvents.Event();
         while (ev.hasNextEvent()) {
             ev.getNextEvent(e);
             String p = e.getPackageName();
             int t = e.getEventType();
             long ts = e.getTimeStamp();
-            if (t == UsageEvents.Event.MOVE_TO_FOREGROUND) {
-                if (!open.containsKey(p)) open.put(p, ts);
-            } else if (t == UsageEvents.Event.MOVE_TO_BACKGROUND) {
-                Long s = open.remove(p);
-                if (s != null && ts > s) res.merge(p, ts - s, Long::sum);
+            String cls = e.getClassName() == null ? "" : e.getClassName();
+            if (t == RESUMED) {
+                Set<String> s = acts.get(p);
+                if (s == null) {
+                    s = new HashSet<>();
+                    acts.put(p, s);
+                }
+                if (s.isEmpty()) since.put(p, ts);
+                s.add(cls);
+            } else if (t == PAUSED || t == STOPPED) {
+                Set<String> s = acts.get(p);
+                if (s != null) {
+                    s.remove(cls);
+                    if (s.isEmpty()) close(res, since, p, ts, start, end);
+                }
+            } else if (t == SCREEN_OFF || t == SHUTDOWN) {
+                for (String pk : new ArrayList<>(since.keySet())) close(res, since, pk, ts, start, end);
+                acts.clear();
             }
         }
-        for (Map.Entry<String, Long> o : open.entrySet()) {
-            if (end > o.getValue()) res.merge(o.getKey(), end - o.getValue(), Long::sum);
-        }
+        for (String pk : new ArrayList<>(since.keySet())) close(res, since, pk, end, start, end);
         return res;
+    }
+
+    private static void close(Map<String, Long> res, Map<String, Long> since, String pk, long ts, long start, long end) {
+        Long s = since.remove(pk);
+        if (s == null) return;
+        long a = Math.max(s, start), b = Math.min(ts, end);
+        if (b > a) {
+            Long old = res.get(pk);
+            res.put(pk, (old == null ? 0L : old) + (b - a));
+        }
     }
 
     public static Set<String> excluded(Context c) {
@@ -69,7 +96,10 @@ public class UsageHelper {
             }
         } catch (Exception ignored) {
         }
+        s.add("android");
         s.add("com.android.systemui");
+        s.add("com.android.permissioncontroller");
+        s.add("com.google.android.permissioncontroller");
         return s;
     }
 
@@ -96,12 +126,15 @@ public class UsageHelper {
         return l.size() > n ? l.subList(0, n) : l;
     }
 
+    /** App name, or a readable guess from the package name if Android hides it. */
     public static String label(Context c, String pkg) {
         try {
             PackageManager pm = c.getPackageManager();
             return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
         } catch (Exception e) {
-            return pkg;
+            String[] parts = pkg.split("\\.");
+            String last = parts[parts.length - 1].replace('_', ' ');
+            return last.isEmpty() ? pkg : last.substring(0, 1).toUpperCase() + last.substring(1);
         }
     }
 }

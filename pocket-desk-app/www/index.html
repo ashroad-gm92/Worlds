@@ -195,21 +195,36 @@ let saveT=0,warned=false,armed=null,armT=0,toastT=0;
 const getItem=id=>db.items.find(x=>x.id===id);
 const curFolder=()=>ui.folder?db.folders.find(f=>f.id===ui.folder):null;
 
+let widgetsReady=!DB,pending=null;
+const folderOf=i=>{const f=i.folder&&db.folders.find(x=>x.id===i.folder);return f?f.name:''};
 function pushWidgets(){
-  if(!DB)return;
+  if(!DB||!widgetsReady)return;
   try{
-    const now=Date.now(),timers=db.items.filter(i=>i.type==='timer');
-    const up=timers.filter(t=>t.target>now).sort((a,b)=>a.target-b.target)[0]||timers.slice().sort((a,b)=>b.target-a.target)[0];
-    const l=db.items.filter(i=>i.type==='list').sort((a,b)=>b.updated-a.updated)[0];
-    const rows=l?l.rows.filter(r=>!r.done).sort((a,b)=>a.created-b.created).slice(0,5).map(r=>r.text+(r.due?'  ('+dueLabel(daysLeft(r.due),true)+')':'')):[];
-    DB.saveWidgetData({json:JSON.stringify({
-      timer:up?{title:up.title,target:up.target}:null,
-      list:l?{title:l.title,rows:rows,total:l.rows.length,done:l.rows.filter(r=>r.done).length}:null
-    })}).catch(()=>{});
+    const snap={
+      timers:db.items.filter(i=>i.type==='timer').map(t=>({id:t.id,title:t.title||'Untitled',target:t.target,folder:folderOf(t)})),
+      lists:db.items.filter(i=>i.type==='list').map(l=>({id:l.id,title:l.title||'Untitled',goal:!!l.goal,folder:folderOf(l),
+        rows:l.rows.map(r=>({id:r.id,text:r.text,done:!!r.done,due:r.due||null,created:r.created,doneAt:r.doneAt||null}))})),
+      notes:db.items.filter(i=>i.type==='note').map(n=>({id:n.id,title:n.title||'Untitled',body:n.body||'',folder:folderOf(n)})),
+      folders:db.folders.map(f=>({id:f.id,name:f.name,items:db.items.filter(i=>i.folder===f.id).map(i=>({id:i.id,type:i.type,goal:!!i.goal,title:i.title||'Untitled'}))}))
+    };
+    DB.saveWidgetData({json:JSON.stringify(snap)}).catch(()=>{});
   }catch(e){}
 }
+function applyOps(ops){
+  let ch=false;
+  ops.forEach(o=>{
+    const l=getItem(o.list);if(!l||l.type!=='list')return;
+    if(o.t==='toggle'){const r=l.rows.find(x=>x.id===o.row);if(r){r.done=!!o.done;r.doneAt=o.done?o.ts:null;l.updated=Math.max(l.updated||0,o.ts);ch=true}}
+    if(o.t==='add'&&o.row&&!l.rows.some(x=>x.id===o.row.id)){l.rows.push({id:o.row.id,text:o.row.text,done:false,created:o.row.created,due:o.row.due||null});l.updated=Math.max(l.updated||0,o.ts);ch=true}
+  });
+  if(ch){save();render();const it=ui.open?getItem(ui.open):null;if(it&&it.type==='list')rows()}
+}
+function pullOps(){
+  if(!DB)return Promise.resolve();
+  return DB.takeOps().then(r=>applyOps((r&&r.ops)||[])).catch(()=>{}).then(()=>{widgetsReady=true;pushWidgets()});
+}
 function save(){pushWidgets();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(!warned){warned=true;toast('Could not save. Copy a backup from Settings.')}}}
-function persist(){clearTimeout(saveT);saveT=setTimeout(save,250)}
+function persist(){clearTimeout(saveT);saveT=setTimeout(save,150)}
 addEventListener('pagehide',save);
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2600)}
 function confirmTap(btn,key,run){
@@ -313,8 +328,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---- settings ---- */
 function settingsHTML(){
-  return '<div class="card"><h3>Backup</h3><p style="margin-bottom:10px">Copies everything you saved as text. Paste it somewhere safe.</p><button class="btn primary" data-act="copy-backup">Copy backup</button><textarea id="bk" class="field" readonly hidden style="margin-top:10px;min-height:90px"></textarea></div>'+
-    '<div class="card"><h3>Restore</h3><p style="margin-bottom:10px">Paste a backup below. It replaces everything now on this phone.</p><textarea id="bin" class="field" placeholder="Paste backup text" style="min-height:90px;margin-bottom:10px"></textarea><button class="btn danger" data-act="restore">Restore backup</button></div>'+
+  return '<div class="card"><h3>Backup</h3><p style="margin-bottom:10px">Save everything to a file on your phone. Pick a folder such as Downloads.</p><button class="btn primary" data-act="save-backup">Save backup file</button></div>'+
+    '<div class="card"><h3>Restore</h3><p style="margin-bottom:10px">Choose a backup file. It replaces everything now on this phone.</p><button class="btn danger" data-act="restore-file">Restore from file</button></div>'+
     (DB?'<div class="card"><h3>Phone usage access</h3><p id="ustate" style="margin-bottom:10px">Checking</p><button class="btn" data-act="grant">Open usage access settings</button></div>':'');
 }
 
@@ -440,15 +455,19 @@ function act(a,b){
       const t=$('#jt'),v=t.value.trim();if(!v){toast('Write something first');break}
       it.entries.push({id:uid(),ts:Date.now(),text:v});t.value='';touch(it);entries();toast('Entry saved');break}
     case 'grant':DB&&DB.openUsageSettings();break;
-    case 'copy-backup':{
-      const txt=JSON.stringify(db),ta=$('#bk');
-      const fallback=()=>{ta.hidden=false;ta.value=txt;ta.focus();ta.select();toast('Press and hold to copy')};
-      try{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Backup copied')).catch(fallback)}catch(e){fallback()}
-      break}
-    case 'restore':confirmTap(b,'restore',()=>{
-      try{const d=JSON.parse($('#bin').value);if(!d||!Array.isArray(d.items)||!Array.isArray(d.folders))throw 0;
-        db=migrate(d);ui.folder=null;save();render();toast('Backup restored')}
-      catch(e){toast('That is not a Pocket Desk backup')}});break;
+    case 'save-backup':{
+      if(!DB){toast('Backup files work in the Android app');break}
+      DB.saveFile({name:'PocketDesk-backup-'+dkey(new Date())+'.json',data:JSON.stringify(db)})
+        .then(r=>toast(r&&r.saved?'Backup saved':'Not saved')).catch(()=>toast('Could not save the file'));break}
+    case 'restore-file':{
+      if(!DB){toast('Backup files work in the Android app');break}
+      DB.openFile().then(r=>{
+        if(!r||!r.data){toast('No file chosen');return}
+        let d;try{d=JSON.parse(r.data);if(!d||!Array.isArray(d.items)||!Array.isArray(d.folders))throw 0}catch(e){toast('That is not a Pocket Desk backup');return}
+        pending=d;const n=d.items.length;
+        sheet('<h2>Restore this backup?</h2><p class="muted">'+n+(n===1?' item':' items')+' will replace everything now on this phone.</p><div class="acts"><button class="btn danger grow" data-act="do-restore">Restore</button><button class="btn" data-act="sheet-close">Cancel</button></div>');
+      }).catch(()=>toast('Could not open the file'));break}
+    case 'do-restore':{if(pending){db=migrate(pending);pending=null;ui.folder=null;save();closeSheet();render();toast('Backup restored')}break}
     case 'del':{
       const k=b.dataset.kind,id=b.dataset.id;
       confirmTap(b,k+id,()=>{
@@ -507,7 +526,9 @@ if(APP){APP.addListener('backButton',()=>{
   if(ui.folder){ui.folder=null;render();return}
   APP.exitApp();
 })}
-render();pushWidgets();
+if(APP){APP.addListener('resume',()=>{pullOps()})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();else pullOps()});
+render();pullOps();
 })();
 </script>
 </body></html>

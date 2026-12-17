@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pd_bg">#1A2229</color>
+    <color name="pd_stroke">#E4DCCB</color>
+    <color name="pd_ink">#E4DCCB</color>
+    <color name="pd_muted">#98A29F</color>
+    <color name="pd_blue">#86B5CF</color>
+    <color name="pd_red">#E58A74</color>
+</resources>
