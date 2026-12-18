@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14110F">
-<title>Pocket Desk</title>
+<title>Helm</title>
 <style>
 @font-face{font-family:"Inter";src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Literata";src:url(fonts/literata-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
@@ -10,14 +10,14 @@
    Engraving only at the edges: header rule, dividers, empty state. Never behind text. */
 :root{
   --bg:#14110F; --surface:#1E1A17; --surface2:#2A2420; --text:#F2EDE6; --muted:#B5ABA0; --accent:#FF8A3D; --on-accent:#14110F;
-  --accent-soft:rgba(255,138,61,.2); --secondary:#5CC8C0; --ok:#7BD389; --bad:#FF6B6B; --line:rgba(242,237,230,.14); --veil:rgba(0,0,0,.6);
+  --accent-soft:rgba(255,138,61,.2); --mark:rgba(255,138,61,.38); --secondary:#5CC8C0; --ok:#7BD389; --bad:#FF6B6B; --line:rgba(242,237,230,.14); --veil:rgba(0,0,0,.6);
   --radius:16px; --font-ui:"Inter",system-ui,"Roboto",sans-serif; --font-read:"Literata",Georgia,serif;
   --hatchh:repeating-linear-gradient(0deg,var(--line) 0,var(--line) 1px,transparent 1px,transparent 3px);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){:root{
   --bg:#FAF6F0; --surface:#FFFFFF; --surface2:#F1EBE2; --text:#1C1815; --muted:#5E554D; --accent:#B04508; --on-accent:#FFFFFF;
-  --accent-soft:rgba(176,69,8,.12); --secondary:#0F766E; --ok:#1F7A3A; --bad:#C62828; --line:rgba(28,24,21,.16); --veil:rgba(28,24,21,.45);
+  --accent-soft:rgba(176,69,8,.12); --mark:rgba(176,69,8,.24); --secondary:#0F766E; --ok:#1F7A3A; --bad:#C62828; --line:rgba(28,24,21,.16); --veil:rgba(28,24,21,.45);
   color-scheme:light}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -110,6 +110,20 @@ label{display:block;font:600 12px var(--font-ui);text-transform:uppercase;letter
 .donebar span:last-child{color:var(--muted);font-weight:400}
 .hint{margin-top:8px;font-size:14px}
 .note{color:var(--muted);font-size:14px;margin:0 0 8px}
+/* sort row */
+.sortrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.sortrow label{margin:0}
+.sortrow select{width:auto;flex:none;min-height:40px;padding:4px 12px}
+/* writing toolbar and rich note */
+.rtb{display:flex;gap:8px;margin-bottom:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0}
+.rtb button{width:48px;height:48px;padding:0;border:0;border-radius:12px;background:var(--surface2);font-weight:600;font-size:16px}
+.rtb button:active{filter:brightness(1.2)}
+.rtb .mk{background:var(--mark);border-radius:4px;padding:0 4px}
+.rich{min-height:46vh;line-height:1.6;font-family:var(--font-read);overflow-wrap:anywhere;white-space:pre-wrap}
+.rich:empty::before{content:attr(data-ph);color:var(--muted)}
+.rich h2{font:600 20px/1.3 var(--font-ui);margin:16px 0 8px;white-space:normal}
+.rich ul,.rich ol{margin:8px 0;padding-left:24px}
+mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 /* journal */
 .day{font:600 12px var(--font-ui);text-transform:uppercase;letter-spacing:.1em;color:var(--secondary);margin:24px 0 8px;display:flex;gap:8px;align-items:center}
 .day::after{content:"";flex:1;height:7px;background:var(--hatchh)}
@@ -208,10 +222,10 @@ function pushWidgets(){
   if(!DB||!widgetsReady)return;
   try{
     const snap={
-      timers:db.items.filter(i=>i.type==='timer').map(t=>({id:t.id,title:t.title||'Untitled',target:t.target,folder:folderOf(t)})),
-      lists:db.items.filter(i=>i.type==='list').map(l=>({id:l.id,title:l.title||'Untitled',goal:!!l.goal,routine:!!l.routine,folder:folderOf(l),
+      timers:db.items.filter(i=>i.type==='timer').map(t=>({id:t.id,title:t.title||'Untitled',target:effTarget(t),anchor:t.target,repeat:t.repeat||'',folder:folderOf(t),fid:t.folder||''})),
+      lists:db.items.filter(i=>i.type==='list').map(l=>({id:l.id,title:l.title||'Untitled',goal:!!l.goal,routine:!!l.routine,folder:folderOf(l),fid:l.folder||'',
         rows:l.rows.map(r=>({id:r.id,text:r.text,done:!!r.done,doneDay:r.doneDay||null,due:r.due||null,created:r.created,doneAt:r.doneAt||null}))})),
-      notes:db.items.filter(i=>i.type==='note').map(n=>({id:n.id,title:n.title||'Untitled',body:n.body||'',folder:folderOf(n)})),
+      notes:db.items.filter(i=>i.type==='note').map(n=>({id:n.id,title:n.title||'Untitled',body:n.body||'',folder:folderOf(n),fid:n.folder||''})),
       folders:db.folders.map(f=>({id:f.id,name:f.name,items:db.items.filter(i=>i.folder===f.id).map(i=>({id:i.id,type:i.type,goal:!!i.goal,routine:!!i.routine,title:i.title||'Untitled'}))}))
     };
     DB.saveWidgetData({json:JSON.stringify(snap)}).catch(()=>{});
@@ -257,6 +271,15 @@ function breakdown(a,b){
   return {y:y,m:m,d:d,h:h,mi:mi,s:Math.floor(rest/1000)};
 }
 
+const REPEATS={day:'every day',week:'every week',month:'every month',year:'every year'};
+function effTarget(it){
+  const r=it.repeat,now=Date.now();
+  if(!r||it.target>now)return it.target;
+  const a=new Date(it.target);let n=0,cur=a;
+  while(cur.getTime()<=now&&n<100000){n++;
+    cur=(r==='day'||r==='week')?new Date(a.getFullYear(),a.getMonth(),a.getDate()+n*(r==='week'?7:1),a.getHours(),a.getMinutes(),0):addYM(a,r==='year'?n:0,r==='month'?n:0)}
+  return cur.getTime();
+}
 /* ---- render ---- */
 function render(){
   const t=ui.tab,f=curFolder();
@@ -272,22 +295,31 @@ function render(){
   if(t!=='workshop')paintUsage();
 }
 function timerCard(it,asButton){
-  const inner='<div class="cap">Timer</div><h3>'+esc(it.title||'Untitled')+'</h3><div class="units">'+
+  const inner='<div class="cap">Countdown</div><h3>'+esc(it.title||'Untitled')+'</h3><div class="units">'+
     [['y','Yrs'],['m','Mos'],['d','Days'],['h','Hrs'],['mi','Min'],['s','Sec']].map(u=>'<div class="u"><b data-u="'+u[0]+'">0</b><span>'+u[1]+'</span></div>').join('')+
     '</div><div class="sub" data-state></div>';
   return '<button class="card" data-act="open" data-id="'+it.id+'" data-t="'+it.id+'">'+inner+'</button>';
 }
+function sortRow(scope,val,opts){
+  return '<div class="sortrow"><label for="sort-'+scope+'">Sort</label><select id="sort-'+scope+'" class="field" data-sort="'+scope+'">'+
+    opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
+}
 function workshopHTML(){
   const f=curFolder(),fid=f?f.id:null;
-  const items=db.items.filter(i=>(i.folder||null)===fid).sort((a,b)=>b.updated-a.updated);
-  const folders=f?[]:db.folders;
+  const items=db.items.filter(i=>(i.folder||null)===fid);
+  const folders=f?[]:db.folders.slice();
+  const so=db.sort||'recent',nm=x=>(x.title||x.name||'').toLowerCase(),rank={list:0,note:1,journal:2,timer:3};
+  if(so==='name'){items.sort((a,b)=>nm(a).localeCompare(nm(b)));folders.sort((a,b)=>nm(a).localeCompare(nm(b)))}
+  else if(so==='type')items.sort((a,b)=>(rank[a.type]-rank[b.type])||nm(a).localeCompare(nm(b)));
+  else if(so==='soon')items.sort((a,b)=>(a.type==='timer'?0:1)-(b.type==='timer'?0:1)||(a.type==='timer'?effTarget(a)-effTarget(b):b.updated-a.updated));
+  else items.sort((a,b)=>b.updated-a.updated);
   if(!folders.length&&!items.length)return '<div class="empty"><b>'+(f?'This folder is empty':'Nothing here yet')+'</b>Tap the plus to begin.<i></i></div>';
-  let h=folders.map(x=>{const n=db.items.filter(i=>i.folder===x.id).length;
+  let h=(folders.length+items.length>1?sortRow('workshop',so,[['recent','Recent'],['name','A to Z'],['type','Type'],['soon','Countdowns first']]):'')+folders.map(x=>{const n=db.items.filter(i=>i.folder===x.id).length;
     return '<button class="card" data-act="folder" data-f="'+x.id+'"><div class="cap">Folder</div><h3>'+esc(x.name)+'</h3><p>'+n+(n===1?' item':' items')+'</p></button>'}).join('');
   h+=items.map(i=>{
     if(i.type==='timer')return timerCard(i);
     let label='',sum='';
-    if(i.type==='list'){label=i.routine?'Routine':i.goal?'Goal list':'List';const o=i.rows.filter(r=>!r.done).length,d=i.rows.length-o;sum=o+(i.routine?' left today':' open')+(d?' · '+d+' done':'')}
+    if(i.type==='list'){label=i.routine?'Routine':i.goal?'Goals':'To-do';const o=i.rows.filter(r=>!r.done).length,d=i.rows.length-o;sum=o+(i.routine?' left today':' open')+(d?' · '+d+' done':'')}
     if(i.type==='note'){label='Note';sum=(i.body||'').replace(/\s+/g,' ').slice(0,90)||'Empty'}
     if(i.type==='journal'){label='Journal';const n=i.entries.length;sum=n+(n===1?' entry':' entries')}
     return '<button class="card" data-act="open" data-id="'+i.id+'"><div class="cap">'+label+'</div><h3>'+esc(i.title||'Untitled')+'</h3><p>'+esc(sum)+'</p></button>';
@@ -298,11 +330,11 @@ function tick(){
   const now=new Date();
   $$('[data-t]').forEach(el=>{
     const it=getItem(el.dataset.t);if(!it)return;
-    const target=new Date(it.target),past=target<=now;
+    const tt=effTarget(it),target=new Date(tt),past=target<=now;
     const b=past?breakdown(target,now):breakdown(now,target);
     for(const k in b){const n=el.querySelector('[data-u="'+k+'"]');const v=(k==='h'||k==='mi'||k==='s')?pad(b[k]):String(b[k]);if(n&&n.textContent!==v)n.textContent=v}
     const st=el.querySelector('[data-state]');
-    const txt=(past?'Reached · ':'')+fmtDate(it.target)+', '+fmtTime(it.target);
+    const txt=(past?'Reached · ':'')+fmtDate(tt)+', '+fmtTime(tt)+(it.repeat?' · repeats '+REPEATS[it.repeat]:'');
     if(st&&st.textContent!==txt)st.textContent=txt;
     el.classList.toggle('passed',past);
   });
@@ -315,7 +347,7 @@ function phoneInner(){
   if(!DB)return '<div class="card"><h3>Phone time</h3><p>Phone screen time shows here inside the Android app.</p></div>';
   const p=ui.phone;
   if(!p)return '<div class="card"><h3>Phone time</h3><p>Reading</p></div>';
-  if(!p.granted)return '<div class="card"><h3>Phone time</h3><p style="margin-bottom:10px">Allow usage access once to see how long you use your phone.</p><button class="btn primary" data-act="grant">Allow usage access</button><p class="hint">Android settings open. Switch Pocket Desk on, then come back.</p></div>';
+  if(!p.granted)return '<div class="card"><h3>Phone time</h3><p style="margin-bottom:10px">Allow usage access once to see how long you use your phone.</p><button class="btn primary" data-act="grant">Allow usage access</button><p class="hint">Android settings open. Switch Helm on, then come back.</p></div>';
   const days=p.days||[],today=days.length?days[days.length-1].sec:0,mx=Math.max(3600,...days.map(d=>d.sec));
   return '<div class="card"><div class="cap">Phone time today</div><div class="big">'+esc(fmtDur(today))+'</div>'+
     '<div class="bars" aria-label="Last 7 days">'+days.map((d,i)=>'<div class="bc'+(i===days.length-1?' now':'')+'"><div class="bw"><i style="height:'+Math.max(2,d.sec/mx*100).toFixed(1)+'%"></i></div>'+
@@ -328,7 +360,7 @@ function fetchUsage(){
 }
 function paintUsage(){
   const a=$('#phone');if(a)a.innerHTML=phoneInner();
-  const s=$('#ustate');if(s)s.textContent=!ui.phone?'Checking':ui.phone.granted?'Allowed. Phone time is being read.':'Not allowed yet. Turn on Pocket Desk in the list that opens.';
+  const s=$('#ustate');if(s)s.textContent=!ui.phone?'Checking':ui.phone.granted?'Allowed. Phone time is being read.':'Not allowed yet. Turn on Helm in the list that opens.';
 }
 setInterval(()=>{if(DB&&ui.tab==='analysis'&&document.visibilityState==='visible')fetchUsage()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ui.tab!=='workshop')fetchUsage()});
@@ -343,11 +375,13 @@ function settingsHTML(){
 /* ---- sheets ---- */
 function sheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false}
 function closeSheet(){$('#sheet').hidden=true}
-function addSheet(){
+function addSheet(step){
   const f=curFolder();
   const o=(a,t,d)=>'<button class="opt" data-act="'+a+'"><b>'+t+'</b><span>'+d+'</span></button>';
-  sheet('<h2>Add'+(f?' to '+esc(f.name):'')+'</h2><div class="opts">'+(f?'':o('new-folder','Folder','Group lists and notes'))+
-    o('new-list','List','Quick tasks to tick off')+o('new-goal','Goal list','Tasks with days to finish each')+o('new-routine','Routine','Tasks that repeat every day')+o('new-note','Note','Free writing')+o('new-journal','Journal','Dated entries')+o('new-timer','Timer','Count down to a date')+'</div>');
+  const back='<div class="acts"><button class="btn" data-act="add">Back</button></div>';
+  if(step==='lists')sheet('<h2>New list</h2><div class="opts">'+o('new-list','To-do','Quick tasks to tick off')+o('new-goal','Goals','Tasks with days to finish each')+o('new-routine','Routine','Tasks that repeat every day')+'</div>'+back);
+  else if(step==='writing')sheet('<h2>New writing</h2><div class="opts">'+o('new-note','Note','Headings, highlights and bullets')+o('new-journal','Journal','Dated entries')+'</div>'+back);
+  else sheet('<h2>Add'+(f?' to '+esc(f.name):'')+'</h2><div class="opts">'+o('add-lists','Lists','To-do, Goals, Routine')+o('add-writing','Writing','Note, Journal')+o('new-timer','Countdown','Count down to a date, once or repeating')+(f?'':o('new-folder','Folder','Group lists, notes and countdowns'))+'</div>');
 }
 function folderSheet(f){
   sheet('<form data-submit="save-folder" data-id="'+(f?f.id:'')+'"><h2>'+(f?'Folder':'New folder')+'</h2><label for="fname">Name</label>'+
@@ -358,13 +392,14 @@ function folderSheet(f){
 }
 function timerSheet(it){
   let dv='',tv='09:00';
-  if(it){const d=new Date(it.target);dv=dkey(d);tv=pad(d.getHours())+':'+pad(d.getMinutes())}
-  sheet('<form data-submit="save-timer" data-id="'+(it?it.id:'')+'"><h2>'+(it?'Timer':'New timer')+'</h2><label for="tname">Name</label>'+
+  if(it){const d=new Date(effTarget(it));dv=dkey(d);tv=pad(d.getHours())+':'+pad(d.getMinutes())}
+  sheet('<form data-submit="save-timer" data-id="'+(it?it.id:'')+'"><h2>'+(it?'Countdown':'New countdown')+'</h2><label for="tname">Name</label>'+
     '<input id="tname" class="field" required value="'+(it?esc(it.title):'')+'" placeholder="Goal, retirement, anniversary" autocomplete="off">'+
     '<label for="tdate">Date</label><input id="tdate" class="field" type="date" required value="'+dv+'">'+
     '<div class="quick">'+[1,5,10,20].map(y=>'<button type="button" class="btn sm" data-act="quick" data-y="'+y+'">+'+y+' yr</button>').join('')+'</div>'+
     '<label for="ttime">Time</label><input id="ttime" class="field" type="time" value="'+tv+'">'+
-    '<div class="acts"><button class="btn primary grow">'+(it?'Save':'Start timer')+'</button>'+(it?'<button type="button" class="btn danger" data-act="del" data-kind="timer" data-id="'+it.id+'">Delete</button>':'')+
+    '<label for="trep">Repeat</label><select id="trep" class="field">'+[['','Does not repeat'],['day','Every day'],['week','Every week'],['month','Every month'],['year','Every year']].map(x=>'<option value="'+x[0]+'"'+((it&&it.repeat||'')===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'+
+    '<div class="acts"><button class="btn primary grow">'+(it?'Save':'Start countdown')+'</button>'+(it?'<button type="button" class="btn danger" data-act="del" data-kind="timer" data-id="'+it.id+'">Delete</button>':'')+
     '<button type="button" class="btn" data-act="sheet-close">Cancel</button></div></form>');
   if(!it)setTimeout(()=>{const n=$('#tname');if(n)n.focus()},30);
 }
@@ -380,9 +415,9 @@ function daysSheet(it,r){
 function openEditor(id){
   const it=getItem(id);if(!it)return;ui.open=id;ui.showDone=false;
   let body='';
-  if(it.type==='note')body='<textarea id="ebody" class="field" placeholder="Start writing">'+esc(it.body)+'</textarea>';
-  if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off">'+(it.goal?'<input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in">':'')+'<button class="btn primary">Add</button></form>'+(it.routine?'<p class="note">Repeats every day. Ticks reset at midnight.</p>':'')+'<div id="rows"></div>';
-  if(it.type==='journal')body='<textarea id="jt" class="field" style="min-height:110px" placeholder="Write today\'s entry"></textarea><div class="acts"><button class="btn primary grow" data-act="jsave">Save entry</button></div><div id="entries"></div>';
+  if(it.type==='note')body='<div class="rtb" id="rtb"><button data-act="fmt" data-c="h" aria-label="Heading">H</button><button data-act="fmt" data-c="b" aria-label="Bold"><b>B</b></button><button data-act="fmt" data-c="i" aria-label="Italic"><i>I</i></button><button data-act="fmt" data-c="mark" aria-label="Highlight"><span class="mk">A</span></button><button data-act="fmt" data-c="ul" aria-label="Bullets">&#8226;&#8801;</button></div><div id="ebody" class="field rich" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Start writing">'+(it.html||esc(it.body||'').replace(/\n/g,'<br>'))+'</div>';
+  if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off">'+(it.goal?'<input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in">':'')+'<button class="btn primary">Add</button></form>'+(it.routine?'<p class="note">Repeats every day. Ticks reset at midnight.</p>':'')+sortRow('item',it.sort||'oldest',[['oldest','Oldest first'],['newest','Newest first'],['name','A to Z']].concat(it.goal?[['days','Days left']]:[]))+'<div id="rows"></div>';
+  if(it.type==='journal')body='<textarea id="jt" class="field" style="min-height:110px" placeholder="Write today\'s entry"></textarea><div class="acts"><button class="btn primary grow" data-act="jsave">Save entry</button></div>'+sortRow('item',it.sort||'newest',[['newest','Newest first'],['oldest','Oldest first']])+'<div id="entries"></div>';
   $('#editor').innerHTML='<div class="inner"><div class="edbar"><button class="btn" data-act="close">Back</button><button class="btn danger" data-act="del" data-kind="item" data-id="'+id+'">Delete</button></div>'+
     '<input id="etitle" class="etitle" placeholder="Title" value="'+esc(it.title)+'">'+body+
     '<label for="efolder">Folder</label><select id="efolder" class="field"><option value="">Workshop (none)</option>'+db.folders.map(f=>'<option value="'+f.id+'"'+(f.id===it.folder?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div>';
@@ -402,7 +437,8 @@ function rowHTML(r,goal){
 }
 function rows(){
   const it=getItem(ui.open);if(!it)return;
-  const open=it.rows.filter(r=>!r.done).sort((a,b)=>a.created-b.created);
+  const so=it.sort||'oldest';
+  const open=it.rows.filter(r=>!r.done).sort(so==='newest'?(a,b)=>b.created-a.created:so==='name'?(a,b)=>a.text.toLowerCase().localeCompare(b.text.toLowerCase()):so==='days'?(a,b)=>(a.due?dnum(a.due):1e9)-(b.due?dnum(b.due):1e9)||a.created-b.created:(a,b)=>a.created-b.created);
   const done=it.rows.filter(r=>r.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   let h=open.map(r=>rowHTML(r,it.goal)).join('');
   if(!open.length&&it.rows.length)h='<p class="muted" style="margin-top:10px">Nothing open.</p>';
@@ -414,7 +450,7 @@ function rows(){
 }
 function entries(){
   const it=getItem(ui.open);if(!it)return;
-  const es=it.entries.slice().sort((a,b)=>b.ts-a.ts);
+  const es=it.entries.slice().sort(it.sort==='oldest'?(a,b)=>a.ts-b.ts:(a,b)=>b.ts-a.ts);
   let h='',last='';
   es.forEach(e=>{
     const d=new Date(e.ts),key=d.toDateString();
@@ -422,6 +458,42 @@ function entries(){
     h+='<div class="entry"><time>'+fmtTime(e.ts)+'</time><div>'+esc(e.text)+'</div><button class="btn sm" data-act="del" data-kind="entry" data-id="'+e.id+'">Delete</button></div>';
   });
   $('#entries').innerHTML=h;
+}
+function plainOf(n){return (n.innerText||'').replace(/\n{3,}/g,'\n\n').trim()}
+function clean(root){
+  let out='';
+  root.childNodes.forEach(n=>{
+    if(n.nodeType===3){out+=esc(n.nodeValue);return}
+    if(n.nodeType!==1)return;
+    let t=n.tagName,inner=clean(n);
+    if(t==='STRONG')t='B';if(t==='EM')t='I';if(t==='P')t='DIV';if(t==='H1'||t==='H3'||t==='H4')t='H2';
+    if(t==='SPAN'){const st=n.style;if(st.fontWeight==='bold'||+st.fontWeight>=600)t='B';else if(st.fontStyle==='italic')t='I';else return void(out+=inner)}
+    if(t==='BR'){out+='<br>';return}
+    if({B:1,I:1,H2:1,MARK:1,UL:1,OL:1,LI:1,DIV:1}[t])out+='<'+t.toLowerCase()+'>'+inner+'</'+t.toLowerCase()+'>';else out+=inner;
+  });
+  return out;
+}
+function saveNote(it){const ed=$('#ebody');if(!ed)return;it.html=clean(ed);it.body=plainOf(ed);touch(it)}
+let lastRange=null;
+document.addEventListener('selectionchange',()=>{const ed=$('#ebody'),sl=getSelection();if(ed&&sl.rangeCount&&ed.contains(sl.anchorNode))lastRange=sl.getRangeAt(0).cloneRange()});
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.rtb button'))e.preventDefault()});
+function toggleMark(ed){
+  const sl=getSelection();if(!sl.rangeCount)return;const r=sl.getRangeAt(0);
+  let n=r.commonAncestorContainer;n=n.nodeType===1?n:n.parentNode;const m=n.closest?n.closest('mark'):null;
+  if(m&&ed.contains(m)){const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);return}
+  if(r.collapsed){toast('Select some text first');return}
+  const mk=document.createElement('mark');mk.appendChild(r.extractContents());r.insertNode(mk);
+  sl.removeAllRanges();const nr=document.createRange();nr.selectNodeContents(mk);sl.addRange(nr);
+}
+function fmt(c){
+  const ed=$('#ebody'),it=ui.open?getItem(ui.open):null;if(!ed||!it)return;
+  if(document.activeElement!==ed){ed.focus();if(lastRange){const sl=getSelection();sl.removeAllRanges();sl.addRange(lastRange)}}
+  if(c==='h')document.execCommand('formatBlock',false,(document.queryCommandValue('formatBlock')||'').toLowerCase()==='h2'?'div':'h2');
+  else if(c==='b')document.execCommand('bold');
+  else if(c==='i')document.execCommand('italic');
+  else if(c==='ul')document.execCommand('insertUnorderedList');
+  else if(c==='mark')toggleMark(ed);
+  saveNote(it);
 }
 function touch(it){it.updated=Date.now();persist()}
 function closeEditor(){
@@ -442,6 +514,8 @@ function act(a,b){
     case 'tab':ui.tab=b.dataset.tab;render();scrollTo(0,0);break;
     case 'up':ui.folder=null;render();break;
     case 'add':addSheet();break;
+    case 'add-lists':addSheet('lists');break;
+    case 'add-writing':addSheet('writing');break;
     case 'edit-folder':folderSheet(curFolder());break;
     case 'folder':ui.folder=b.dataset.f;render();scrollTo(0,0);break;
     case 'open':{const x=getItem(b.dataset.id);if(!x)break;if(x.type==='timer')timerSheet(x);else openEditor(x.id);break}
@@ -451,6 +525,7 @@ function act(a,b){
     case 'new-routine':newItem('list','routine');break;
     case 'new-timer':timerSheet(null);break;
     case 'sheet-close':closeSheet();break;
+    case 'fmt':fmt(b.dataset.c);break;
     case 'close':closeEditor();break;
     case 'quick':{const d=new Date();d.setFullYear(d.getFullYear()+(+b.dataset.y));$('#tdate').value=dkey(d);break}
     case 'toggle':{const r=it.rows.find(x=>x.id===b.dataset.r);r.done=!r.done;r.doneAt=r.done?Date.now():null;if(it.routine)r.doneDay=r.done?dkey(new Date()):null;touch(it);rows();break}
@@ -465,13 +540,13 @@ function act(a,b){
     case 'grant':DB&&DB.openUsageSettings();break;
     case 'save-backup':{
       if(!DB){toast('Backup files work in the Android app');break}
-      DB.saveFile({name:'PocketDesk-backup-'+dkey(new Date())+'.json',data:JSON.stringify(db)})
+      DB.saveFile({name:'Helm-backup-'+dkey(new Date())+'.json',data:JSON.stringify(db)})
         .then(r=>toast(r&&r.saved?'Backup saved':'Not saved')).catch(()=>toast('Could not save the file'));break}
     case 'restore-file':{
       if(!DB){toast('Backup files work in the Android app');break}
       DB.openFile().then(r=>{
         if(!r||!r.data){toast('No file chosen');return}
-        let d;try{d=JSON.parse(r.data);if(!d||!Array.isArray(d.items)||!Array.isArray(d.folders))throw 0}catch(e){toast('That is not a Pocket Desk backup');return}
+        let d;try{d=JSON.parse(r.data);if(!d||!Array.isArray(d.items)||!Array.isArray(d.folders))throw 0}catch(e){toast('That is not a Helm backup');return}
         pending=d;const n=d.items.length;
         sheet('<h2>Restore this backup?</h2><p class="muted">'+n+(n===1?' item':' items')+' will replace everything now on this phone.</p><div class="acts"><button class="btn danger grow" data-act="do-restore">Restore</button><button class="btn" data-act="sheet-close">Cancel</button></div>');
       }).catch(()=>toast('Could not open the file'));break}
@@ -513,18 +588,21 @@ document.addEventListener('submit',e=>{
     const n=$('#tname').value.trim(),d=$('#tdate').value,tm=$('#ttime').value||'09:00';if(!n||!d)return;
     const p=d.split('-').map(Number),q=tm.split(':').map(Number);
     const target=new Date(p[0],p[1]-1,p[2],q[0],q[1],0).getTime();
-    if(f.dataset.id){const it=getItem(f.dataset.id);it.title=n;it.target=target;it.updated=Date.now()}
-    else db.items.push({id:uid(),type:'timer',title:n,folder:ui.folder,updated:Date.now(),target:target,created:Date.now()});
+    if(f.dataset.id){const it=getItem(f.dataset.id);it.title=n;it.target=target;it.repeat=$('#trep').value;it.updated=Date.now()}
+    else db.items.push({id:uid(),type:'timer',title:n,folder:ui.folder,updated:Date.now(),target:target,repeat:$('#trep').value,created:Date.now()});
     save();closeSheet();render();
   }
 });
 document.addEventListener('input',e=>{
   const t=e.target,it=ui.open?getItem(ui.open):null;if(!it)return;
   if(t.id==='etitle'){it.title=t.value;touch(it)}
-  else if(t.id==='ebody'){it.body=t.value;touch(it)}
+  else if(t.id==='ebody')saveNote(it)
   else if(t.classList.contains('rt')){const r=it.rows.find(x=>x.id===t.dataset.r);if(r){r.text=t.value;touch(it)}}
 });
 document.addEventListener('change',e=>{
+  const sc=e.target.dataset&&e.target.dataset.sort;
+  if(sc==='workshop'){db.sort=e.target.value;save();render();return}
+  if(sc==='item'&&ui.open){const it=getItem(ui.open);it.sort=e.target.value;touch(it);if(it.type==='list')rows();else entries();return}
   if(e.target.id==='efolder'&&ui.open){const it=getItem(ui.open);it.folder=e.target.value||null;touch(it)}
 });
 if(APP){APP.addListener('backButton',()=>{

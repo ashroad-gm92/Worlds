@@ -5,7 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 
 public class WidgetUpdater {
-    /** Redraws every Pocket Desk widget from the latest data. */
+    /** Redraws every Helm widget from the latest data. */
     public static void updateAll(Context c) {
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);

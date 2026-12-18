@@ -1,6 +1,6 @@
 {
   "appId": "app.pocketdesk.personal",
-  "appName": "Pocket Desk",
+  "appName": "Helm",
   "webDir": "www",
   "android": { "allowMixedContent": false }
 }

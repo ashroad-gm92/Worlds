@@ -2,7 +2,7 @@
   "name": "pocket-desk",
   "version": "1.0.0",
   "private": true,
-  "description": "Pocket Desk personal productivity app",
+  "description": "Helm personal productivity app",
   "dependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",

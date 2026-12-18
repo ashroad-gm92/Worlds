@@ -31,10 +31,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk PocketDesk.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Helm.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest PocketDesk.apk --title "Pocket Desk (latest)" --notes "Build from commit ${GITHUB_SHA::7}. Download PocketDesk.apk on your phone."
+          gh release create latest Helm.apk --title "Helm (latest)" --notes "Build from commit ${GITHUB_SHA::7}. Download Helm.apk on your phone."
       - uses: actions/upload-artifact@v4
         with:
-          name: PocketDesk-apk
-          path: pocket-desk-app/PocketDesk.apk
+          name: Helm-apk
+          path: pocket-desk-app/Helm.apk

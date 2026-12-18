@@ -207,6 +207,38 @@ public class Store {
         return r.getTimeInMillis();
     }
 
+    /** Next time a repeating countdown happens (anchor itself when it does not repeat or is still ahead). */
+    static long nextTarget(long anchor, String repeat) {
+        long now = System.currentTimeMillis();
+        if (repeat == null || repeat.isEmpty() || anchor > now) return anchor;
+        Calendar a = Calendar.getInstance();
+        a.setTimeInMillis(anchor);
+        long cur = anchor;
+        for (int n = 1; cur <= now && n < 200000; n++) {
+            if (repeat.equals("day")) {
+                Calendar c = (Calendar) a.clone();
+                c.add(Calendar.DAY_OF_YEAR, n);
+                cur = c.getTimeInMillis();
+            } else if (repeat.equals("week")) {
+                Calendar c = (Calendar) a.clone();
+                c.add(Calendar.DAY_OF_YEAR, 7 * n);
+                cur = c.getTimeInMillis();
+            } else if (repeat.equals("month")) {
+                cur = addYM(a, 0, n);
+            } else if (repeat.equals("year")) {
+                cur = addYM(a, n, 0);
+            } else {
+                return anchor;
+            }
+        }
+        return cur;
+    }
+
+    static String repeatWord(String repeat) {
+        return repeat.equals("day") ? "every day" : repeat.equals("week") ? "every week"
+                : repeat.equals("month") ? "every month" : repeat.equals("year") ? "every year" : "";
+    }
+
     /** Calendar-aware difference: {years, months, days, hours, minutes}. */
     static long[] breakdown(long aMs, long bMs) {
         Calendar a = Calendar.getInstance();

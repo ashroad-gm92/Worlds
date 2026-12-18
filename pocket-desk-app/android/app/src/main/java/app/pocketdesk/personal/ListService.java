@@ -94,8 +94,8 @@ public class ListService extends RemoteViewsService {
             if (folder) {
                 RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_folder_row);
                 String type = r.optString("type");
-                String tag = type.equals("list") ? (r.optBoolean("routine") ? "Routine" : r.optBoolean("goal") ? "Goal list" : "List")
-                        : type.equals("note") ? "Note" : type.equals("journal") ? "Journal" : type.equals("timer") ? "Timer" : type;
+                String tag = type.equals("list") ? (r.optBoolean("routine") ? "Routine" : r.optBoolean("goal") ? "Goals" : "To-do")
+                        : type.equals("note") ? "Note" : type.equals("journal") ? "Journal" : type.equals("timer") ? "Countdown" : type;
                 rv.setTextViewText(R.id.r_type, tag);
                 rv.setTextViewText(R.id.r_text, r.optString("title", "Untitled"));
                 rv.setOnClickFillInIntent(R.id.r_root, new Intent());

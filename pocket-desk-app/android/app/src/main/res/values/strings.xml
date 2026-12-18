@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Pocket Desk</string>
-    <string name="title_activity_main">Pocket Desk</string>
+    <string name="app_name">Helm</string>
+    <string name="title_activity_main">Helm</string>
     <string name="package_name">app.pocketdesk.personal</string>
     <string name="custom_url_scheme">app.pocketdesk.personal</string>
 </resources>

@@ -111,7 +111,7 @@ public class PocketWidget extends AppWidgetProvider {
             ok = false;
         }
         if (!ok) {
-            v.setTextViewText(R.id.w_title, "Pocket Desk");
+            v.setTextViewText(R.id.w_title, "Helm");
             v.setTextViewText(R.id.w_empty, kind.isEmpty() ? "Tap to choose what to show" : "That item is gone. Tap to choose again.");
             v.setViewVisibility(R.id.w_empty, View.VISIBLE);
             v.setViewVisibility(R.id.w_list, View.GONE);
@@ -179,12 +179,14 @@ public class PocketWidget extends AppWidgetProvider {
     private static boolean renderTimer(RemoteViews v, JSONObject snap, String key) {
         JSONObject t = Store.findById(snap.optJSONArray("timers"), key);
         if (t == null) return false;
-        long target = t.optLong("target");
+        String repeat = t.optString("repeat", "");
+        long target = repeat.isEmpty() ? t.optLong("target") : Store.nextTarget(t.optLong("anchor", t.optLong("target")), repeat);
         v.setTextViewText(R.id.w_title, t.optString("title", "Timer"));
         v.setTextViewText(R.id.w_cd, Store.countdownText(target));
         v.setViewVisibility(R.id.w_cd, View.VISIBLE);
         String date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(target));
-        v.setTextViewText(R.id.w_foot, (target <= System.currentTimeMillis() ? "Reached " : "") + date);
+        v.setTextViewText(R.id.w_foot, (target <= System.currentTimeMillis() ? "Reached " : "") + date
+                + (repeat.isEmpty() ? "" : "  ·  repeats " + Store.repeatWord(repeat)));
         return true;
     }
 

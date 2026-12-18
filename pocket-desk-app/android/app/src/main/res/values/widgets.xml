@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_desc">Show a list, goal list, note, folder, timer or phone screen time</string>
+    <string name="widget_desc">Show a list, note, countdown, folder or phone screen time</string>
 </resources>

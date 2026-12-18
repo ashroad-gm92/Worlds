@@ -102,7 +102,7 @@ public class DeskBridgePlugin extends Plugin {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("application/json");
-        i.putExtra(Intent.EXTRA_TITLE, call.getString("name", "PocketDesk-backup.json"));
+        i.putExtra(Intent.EXTRA_TITLE, call.getString("name", "Helm-backup.json"));
         startActivityForResult(call, i, "saveFileResult");
     }
 
