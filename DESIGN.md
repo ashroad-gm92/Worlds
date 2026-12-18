@@ -29,3 +29,12 @@ Ratings with reasons, computed metrics and the full export go to review. Notes t
 
 ## Honest limits
 Prose quality depends on the model. Studies behind these choices were small. Not tested against real Gemini before each release; the export from play is the real test.
+
+## v4.1 (18 Dec)
+- Theme: Ember 1.0 (from the Forge project): dark default, ember orange accent, Inter for UI, Literata for story text, 14px corners.
+- Each comma, semicolon or line break in the player's message is one action. The AI answers with `parts` (action, narration, time, check). The app shows action, dice, story for each part. More than 8 parts: the rest carry to the next turn.
+- ⏩ Days control replaces the routine sheet: 1 day plays as a turn; more days play as a montage; empty box means the character lives by his nature.
+- 📋 Action menu (built from game state, no AI call) replaces the phrasing tray; optional AI "Suggest for this scene".
+- Core skills (Body, Mind, Will, Charm, Fortune) and learned skills are one list; each learned skill grows from a core skill (`w.skillCore`, keyword guess otherwise). Realm bonus on checks fed by the ladder. One overall Condition word (Peak to Critical) sets the single dice penalty.
+- Every world gets a ladder in its own form; preview shows how the brief was read and why.
+- Name lint (banned names, character name in the opening), twist spacing (8 turns), one check per part at most, plain-English rule.
