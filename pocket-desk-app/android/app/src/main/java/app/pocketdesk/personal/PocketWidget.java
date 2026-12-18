@@ -70,12 +70,14 @@ public class PocketWidget extends AppWidgetProvider {
         JSONArray rows = l == null ? null : l.optJSONArray("rows");
         int total = rows == null ? 0 : rows.length();
         int done = total - open;
-        return open + " open" + (done > 0 ? "  ·  " + done + " done" : "");
+        boolean routine = l != null && l.optBoolean("routine");
+        return open + (routine ? " left today" : " open") + (done > 0 ? "  ·  " + done + " done" : "");
     }
 
     static String listEmpty(JSONObject l) {
         JSONArray rows = l == null ? null : l.optJSONArray("rows");
-        return rows == null || rows.length() == 0 ? "No tasks yet. Tap + to add." : "All done.";
+        boolean routine = l != null && l.optBoolean("routine");
+        return rows == null || rows.length() == 0 ? "No tasks yet. Tap + to add." : routine ? "All done for today." : "All done.";
     }
 
     private static PendingIntent pick(Context c, int id) {
@@ -194,10 +196,18 @@ public class PocketWidget extends AppWidgetProvider {
         r.setAction(ACT_REFRESH);
         r.setData(Uri.parse("pd://refresh/" + id));
         v.setOnClickPendingIntent(R.id.w_refresh, PendingIntent.getBroadcast(c, 300000 + id, r, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        v.removeAllViews(R.id.w_rows);
+        Intent svc = new Intent(c, ListService.class);
+        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+        svc.putExtra("kind", "screen");
+        svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
+        v.setRemoteAdapter(R.id.w_flist, svc);
+        v.setEmptyView(R.id.w_flist, R.id.w_empty);
+        v.setViewVisibility(R.id.w_flist, View.VISIBLE);
+        v.setPendingIntentTemplate(R.id.w_flist, Store.openApp(c));
         if (!UsageHelper.hasAccess(c)) {
             v.setTextViewText(R.id.w_stbig, "Allow");
             v.setTextViewText(R.id.w_stsub, "Tap to turn on usage access");
+            v.setViewVisibility(R.id.w_flist, View.GONE);
             Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 400000 + id, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
@@ -207,16 +217,7 @@ public class PocketWidget extends AppWidgetProvider {
         Map<String, Long> map = UsageHelper.perApp(c, UsageHelper.dayStart(0), System.currentTimeMillis());
         v.setTextViewText(R.id.w_stbig, Store.dur(UsageHelper.totalSeconds(map, ex)));
         v.setTextViewText(R.id.w_stsub, "Phone time today");
-        Bundle o = m.getAppWidgetOptions(id);
-        int h = o == null ? 110 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110);
-        int want = Math.max(0, Math.min(5, (h - 110) / 24));
-        List<Map.Entry<String, Long>> top = UsageHelper.top(map, ex, want);
-        for (Map.Entry<String, Long> e : top) {
-            RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.widget_app_row);
-            row.setTextViewText(R.id.r_name, UsageHelper.label(c, e.getKey()));
-            row.setTextViewText(R.id.r_dur, Store.dur(e.getValue() / 1000));
-            v.addView(R.id.w_rows, row);
-        }
+        v.setTextViewText(R.id.w_empty, "No app use yet today.");
         return true;
     }
 }

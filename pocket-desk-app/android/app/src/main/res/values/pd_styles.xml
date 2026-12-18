@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="PdDialog" parent="android:Theme.DeviceDefault.Light.Dialog" />
+    <style name="PdDialog" parent="android:Theme.Material.Light.Dialog">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:colorAccent">@color/pd_accent</item>
+        <item name="android:textColorPrimary">@color/pd_ink</item>
+        <item name="android:textColorSecondary">@color/pd_muted</item>
+        <item name="android:textColorHint">@color/pd_muted</item>
+    </style>
 </resources>

@@ -18,10 +18,20 @@ public class ConfigActivity extends Activity {
         for (int i = 0; arr != null && i < arr.length(); i++) {
             JSONObject o = arr.optJSONObject(i);
             if (o == null) continue;
-            if (goal != null && o.optBoolean("goal") != goal) continue;
+            if (goal != null && (o.optBoolean("goal") != goal || o.optBoolean("routine"))) continue;
             String folder = o.optString("folder", "");
             labels.add(tag + "  ·  " + o.optString(nameField, "Untitled") + (folder.isEmpty() ? "" : "   (in " + folder + ")"));
             keys.add(kind + ":" + o.optString("id"));
+        }
+    }
+
+    private void addRoutine(List<String> labels, List<String> keys, JSONArray arr) {
+        for (int i = 0; arr != null && i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null || !o.optBoolean("routine")) continue;
+            String folder = o.optString("folder", "");
+            labels.add("Routine  ·  " + o.optString("title", "Untitled") + (folder.isEmpty() ? "" : "   (in " + folder + ")"));
+            keys.add("list:" + o.optString("id"));
         }
     }
 
@@ -41,6 +51,7 @@ public class ConfigActivity extends Activity {
         keys.add("screen:");
         add(labels, keys, snap.optJSONArray("lists"), "List", "list", "title", false);
         add(labels, keys, snap.optJSONArray("lists"), "Goal list", "list", "title", true);
+        addRoutine(labels, keys, snap.optJSONArray("lists"));
         add(labels, keys, snap.optJSONArray("timers"), "Timer", "timer", "title", null);
         add(labels, keys, snap.optJSONArray("notes"), "Note", "note", "title", null);
         add(labels, keys, snap.optJSONArray("folders"), "Folder", "folder", "name", null);

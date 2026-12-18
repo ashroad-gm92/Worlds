@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_bg">
+    android:orientation="vertical" android:padding="16dp" android:background="@drawable/widget_bg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical">
         <TextView android:id="@+id/w_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="@color/pd_blue" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
-        <ImageView android:id="@+id/w_refresh" android:layout_width="32dp" android:layout_height="32dp" android:padding="6dp"
+            android:fontFamily="@font/inter_semibold" android:textColor="@color/pd_ink" android:textSize="16sp" android:maxLines="1" android:ellipsize="end"/>
+        <ImageView android:id="@+id/w_refresh" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp"
             android:src="@drawable/ic_refresh" android:contentDescription="Refresh" android:visibility="gone"/>
-        <ImageView android:id="@+id/w_add" android:layout_width="32dp" android:layout_height="32dp" android:padding="4dp"
+        <ImageView android:id="@+id/w_add" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp"
             android:src="@drawable/ic_add" android:contentDescription="Add task" android:visibility="gone"/>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp"
+        android:background="@drawable/hatch_rule"/>
+    <LinearLayout android:id="@+id/w_screen" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:visibility="gone">
+        <TextView android:id="@+id/w_stbig" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_semibold" android:textColor="@color/pd_accent" android:textSize="32sp" android:maxLines="1"/>
+        <TextView android:id="@+id/w_stsub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular" android:textColor="@color/pd_muted" android:textSize="12sp" android:paddingBottom="4dp"/>
     </LinearLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -17,24 +26,15 @@
         <ListView android:id="@+id/w_flist" android:layout_width="match_parent" android:layout_height="match_parent"
             android:divider="@null" android:dividerHeight="0dp" android:visibility="gone"/>
         <TextView android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:gravity="center" android:textColor="@color/pd_muted" android:textSize="14sp" android:visibility="gone"/>
+            android:fontFamily="@font/inter_regular" android:gravity="center" android:textColor="@color/pd_muted" android:textSize="14sp" android:visibility="gone"/>
         <TextView android:id="@+id/w_text" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:paddingTop="6dp" android:textColor="@color/pd_ink" android:textSize="15sp" android:maxLines="40"
+            android:fontFamily="@font/literata_regular" android:paddingTop="4dp" android:textColor="@color/pd_ink" android:textSize="15sp" android:maxLines="40"
             android:ellipsize="end" android:visibility="gone"/>
         <TextView android:id="@+id/w_cd" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:gravity="center_vertical" android:textColor="@color/pd_blue" android:textStyle="bold"
+            android:fontFamily="@font/inter_semibold" android:gravity="center_vertical" android:textColor="@color/pd_accent"
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="40sp"
             android:autoSizeStepGranularity="1sp" android:maxLines="3" android:visibility="gone"/>
-        <LinearLayout android:id="@+id/w_screen" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:orientation="vertical" android:visibility="gone">
-            <TextView android:id="@+id/w_stbig" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textColor="@color/pd_blue" android:textSize="34sp" android:textStyle="bold" android:maxLines="1"/>
-            <TextView android:id="@+id/w_stsub" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textColor="@color/pd_muted" android:textSize="12sp" android:paddingBottom="6dp"/>
-            <LinearLayout android:id="@+id/w_rows" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical"/>
-        </LinearLayout>
     </FrameLayout>
     <TextView android:id="@+id/w_foot" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingTop="4dp" android:textColor="@color/pd_muted" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        android:fontFamily="@font/inter_regular" android:paddingTop="6dp" android:textColor="@color/pd_muted" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>

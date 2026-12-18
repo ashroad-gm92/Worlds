@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/r_root" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:minHeight="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
-    <ImageView android:id="@+id/r_box" android:layout_width="22dp" android:layout_height="22dp"
-        android:src="@drawable/box_empty" android:layout_marginEnd="10dp" android:contentDescription="Mark done"/>
+    android:minHeight="48dp" android:orientation="horizontal" android:gravity="center_vertical">
+    <ImageView android:id="@+id/r_box" android:layout_width="24dp" android:layout_height="24dp"
+        android:src="@drawable/box_empty" android:layout_marginEnd="12dp" android:contentDescription="Mark done"/>
     <TextView android:id="@+id/r_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-        android:textColor="@color/pd_ink" android:textSize="15sp" android:maxLines="2" android:ellipsize="end"/>
+        android:fontFamily="@font/inter_regular" android:textColor="@color/pd_ink" android:textSize="15sp" android:maxLines="2" android:ellipsize="end"/>
     <TextView android:id="@+id/r_chip" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginStart="8dp" android:textColor="@color/pd_blue" android:textSize="12sp" android:textStyle="bold"
+        android:fontFamily="@font/inter_semibold" android:layout_marginStart="8dp" android:textColor="@color/pd_teal" android:textSize="12sp"
         android:maxLines="1" android:visibility="gone"/>
 </LinearLayout>

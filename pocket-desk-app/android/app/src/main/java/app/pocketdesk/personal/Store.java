@@ -87,9 +87,11 @@ public class Store {
             if (l == null) return false;
             JSONObject r = findById(l.optJSONArray("rows"), rowId);
             if (r == null) return false;
-            boolean done = !r.optBoolean("done", false);
+            boolean routine = l.optBoolean("routine", false);
+            boolean done = !rowDone(l, r);
             long now = System.currentTimeMillis();
             r.put("done", done);
+            if (routine) r.put("doneDay", done ? (Object) dateKey(Calendar.getInstance()) : JSONObject.NULL);
             r.put("doneAt", done ? (Object) now : JSONObject.NULL);
             saveSnap(c, s.toString());
             JSONObject op = new JSONObject();
@@ -143,6 +145,14 @@ public class Store {
         }
     }
 
+    /** A routine task counts as done only if it was ticked today. */
+    static boolean rowDone(JSONObject list, JSONObject r) {
+        if (list != null && list.optBoolean("routine", false)) {
+            return dateKey(Calendar.getInstance()).equals(r.optString("doneDay", ""));
+        }
+        return r.optBoolean("done", false);
+    }
+
     /** Open tasks of a list, oldest first. */
     static List<JSONObject> openRows(JSONObject list) {
         List<JSONObject> out = new ArrayList<>();
@@ -150,7 +160,7 @@ public class Store {
         if (rows != null) {
             for (int i = 0; i < rows.length(); i++) {
                 JSONObject r = rows.optJSONObject(i);
-                if (r != null && !r.optBoolean("done", false)) out.add(r);
+                if (r != null && !rowDone(list, r)) out.add(r);
             }
         }
         java.util.Collections.sort(out, (a, b) -> Long.compare(a.optLong("created"), b.optLong("created")));
