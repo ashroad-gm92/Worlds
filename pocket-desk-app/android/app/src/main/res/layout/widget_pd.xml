@@ -11,7 +11,7 @@
         <ImageView android:id="@+id/w_add" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp"
             android:src="@drawable/ic_add" android:contentDescription="Add task" android:visibility="gone"/>
     </LinearLayout>
-    <View android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp"
+    <FrameLayout android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp"
         android:background="@drawable/engrave_rule"/>
     <LinearLayout android:id="@+id/w_screen" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:visibility="gone">
