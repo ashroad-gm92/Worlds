@@ -4,20 +4,21 @@
 <meta name="theme-color" content="#14110F">
 <title>Helm</title>
 <style>
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Literata";src:url(fonts/literata-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
-/* EMBER 1.0: Material 3 structure, dark by default, ember orange for action, teal for information.
+/* FLUX 1.1: Material 3 Expressive structure, follows system theme, orange for action, teal for information, gold for highlight.
    Engraving only at the edges: header rule, dividers, empty state. Never behind text. */
 :root{
-  --bg:#14110F; --surface:#1E1A17; --surface2:#2A2420; --text:#F2EDE6; --muted:#B5ABA0; --accent:#FF8A3D; --on-accent:#14110F;
-  --accent-soft:rgba(255,138,61,.2); --mark:rgba(255,138,61,.38); --secondary:#5CC8C0; --ok:#7BD389; --bad:#FF6B6B; --line:rgba(242,237,230,.14); --veil:rgba(0,0,0,.6);
-  --radius:16px; --font-ui:"Inter",system-ui,"Roboto",sans-serif; --font-read:"Literata",Georgia,serif;
+  --bg:#14110F; --surface:#1E1A17; --surface2:#2A2420; --text:#F2EDE6; --muted:#B5ABA0; --accent:#F29A5C; --on-accent:#14110F; --gold:#E3B75E;
+  --accent-soft:rgba(242,154,92,.2); --mark:rgba(227,183,94,.4); --secondary:#5CC8C0; --ok:#B7F0C6; --bad:#F2547D; --line:rgba(242,237,230,.14); --veil:rgba(0,0,0,.6);
+  --radius:16px; --font-ui:"Atkinson Hyperlegible Next",system-ui,"Roboto",sans-serif; --font-display:"Inter",system-ui,sans-serif; --font-read:"Literata",Georgia,serif;
   --hatchh:repeating-linear-gradient(0deg,var(--line) 0,var(--line) 1px,transparent 1px,transparent 3px);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){:root{
-  --bg:#FAF6F0; --surface:#FFFFFF; --surface2:#F1EBE2; --text:#1C1815; --muted:#5E554D; --accent:#B04508; --on-accent:#FFFFFF;
-  --accent-soft:rgba(176,69,8,.12); --mark:rgba(176,69,8,.24); --secondary:#0F766E; --ok:#1F7A3A; --bad:#C62828; --line:rgba(28,24,21,.16); --veil:rgba(28,24,21,.45);
+  --bg:#FAF6F0; --surface:#FFFFFF; --surface2:#F1EBE2; --text:#1C1815; --muted:#5E554D; --accent:#B04508; --on-accent:#FFFFFF; --gold:#7A5A00;
+  --accent-soft:rgba(176,69,8,.12); --mark:rgba(227,183,94,.55); --secondary:#0F766E; --ok:#0B4A2A; --bad:#C92A5E; --line:rgba(28,24,21,.16); --veil:rgba(28,24,21,.45);
   color-scheme:light}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -33,13 +34,13 @@ svg{display:block}
 p{margin:0 0 8px}
 /* header: engraved double rule */
 .top{display:flex;align-items:center;gap:8px;min-height:64px;padding:8px 0;margin-bottom:16px;border-bottom:4px double var(--line)}
-.top h1{flex:1;min-width:0;margin:0;font:600 28px/1.2 var(--font-ui);overflow-wrap:anywhere}
+.top h1{flex:1;min-width:0;margin:0;font:600 28px/1.2 var(--font-display);overflow-wrap:anywhere}
 .ib{flex:none;width:48px;height:48px;display:grid;place-items:center;background:var(--surface);border:0;border-radius:var(--radius);padding:0}
 .ib svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn{border:0;background:var(--surface2);border-radius:var(--radius);padding:8px 16px;min-height:48px;font-weight:600}
 .btn.primary{background:var(--accent);color:var(--on-accent)}
 .btn.danger{color:var(--bad);background:transparent;box-shadow:inset 0 0 0 1.5px var(--bad)}
-.btn.armed{background:var(--bad);color:var(--on-accent);box-shadow:none}
+.btn.armed{background:var(--bad);color:var(--bg);box-shadow:none}
 .btn.sm{min-height:40px;padding:4px 12px;font-size:14px;border-radius:12px}
 .btn:active,.ib:active{filter:brightness(1.15)}
 /* cards: layered surface, no shadow */
@@ -73,7 +74,7 @@ nav div{display:flex;max-width:640px;margin:0 auto}
   padding:8px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .overlay .inner{max-width:640px;margin:0 auto}
 .edbar{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:64px;padding:8px 0;margin-bottom:16px;border-bottom:4px double var(--line)}
-.etitle{width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font:600 24px/1.3 var(--font-ui);padding:8px 0;margin-bottom:16px;outline:none;border-radius:0}
+.etitle{width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font:600 24px/1.3 var(--font-display);padding:8px 0;margin-bottom:16px;outline:none;border-radius:0}
 .etitle:focus{border-bottom-color:var(--accent)}
 .field{width:100%;border:0;background:var(--surface);border-radius:12px;padding:12px 16px;min-height:48px;font-size:16px;outline:none;box-shadow:inset 0 0 0 1.5px transparent}
 .field:focus{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -82,7 +83,7 @@ select.field{appearance:auto}
 label{display:block;font:600 12px var(--font-ui);text-transform:uppercase;letter-spacing:.1em;color:var(--secondary);margin:16px 0 8px}
 .sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:var(--veil);display:flex;align-items:flex-end;justify-content:center}
 .panel{width:100%;max-width:640px;max-height:90%;overflow-y:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:24px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.panel h2{margin:0 0 8px;font:600 22px/1.3 var(--font-ui)}
+.panel h2{margin:0 0 8px;font:600 22px/1.3 var(--font-display)}
 .opts{display:grid;gap:8px;margin-top:8px}
 .opt{text-align:left;border:0;background:var(--surface2);border-radius:var(--radius);padding:12px 16px;min-height:56px}
 .opt b{display:block;font:600 16px/1.3 var(--font-ui)}
@@ -131,7 +132,7 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 .entry time{flex:none;width:64px;color:var(--secondary);font-weight:600;font-size:14px;padding-top:4px}
 .entry div{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font-read);line-height:1.6}
 /* analysis */
-.big{font:600 44px/1.1 var(--font-ui);font-variant-numeric:tabular-nums}
+.big{font:600 44px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
 .bars{display:flex;gap:8px;align-items:flex-end;margin:16px 0 0}
 .bc{flex:1;text-align:center;font-size:12px;color:var(--muted);min-width:0}
 .bw{height:96px;display:flex;align-items:flex-end;border-radius:8px;background:var(--bg);margin-bottom:4px;overflow:hidden}
@@ -146,7 +147,7 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head><body>
-<script>window.addEventListener('error',function(e){var d=document.createElement('pre');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#C62828;color:#fff;padding:8px;margin:0;font-size:12px;white-space:pre-wrap';d.textContent='Error: '+e.message+' (line '+(e.lineno||'?')+')';(document.body||document.documentElement).appendChild(d)})</script>
+<script>window.addEventListener('error',function(e){var d=document.createElement('pre');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#C92A5E;color:#fff;padding:8px;margin:0;font-size:12px;white-space:pre-wrap';d.textContent='Error: '+e.message+' (line '+(e.lineno||'?')+')';(document.body||document.documentElement).appendChild(d)})</script>
 <div class="app">
   <header class="top">
     <button class="ib" id="back" data-act="up" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -415,7 +416,7 @@ function daysSheet(it,r){
 function openEditor(id){
   const it=getItem(id);if(!it)return;ui.open=id;ui.showDone=false;
   let body='';
-  if(it.type==='note')body='<div class="rtb" id="rtb"><button data-act="fmt" data-c="h" aria-label="Heading">H</button><button data-act="fmt" data-c="b" aria-label="Bold"><b>B</b></button><button data-act="fmt" data-c="i" aria-label="Italic"><i>I</i></button><button data-act="fmt" data-c="mark" aria-label="Highlight"><span class="mk">A</span></button><button data-act="fmt" data-c="ul" aria-label="Bullets">&#8226;&#8801;</button></div><div id="ebody" class="field rich" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Start writing">'+(it.html||esc(it.body||'').replace(/\n/g,'<br>'))+'</div>';
+  if(it.type==='note')body='<div class="rtb" id="rtb"><button data-act="fmt" data-c="h" aria-label="Heading">H</button><button data-act="fmt" data-c="b" aria-label="Bold"><b>B</b></button><button data-act="fmt" data-c="i" aria-label="Italic"><i>I</i></button><button data-act="fmt" data-c="mark" aria-label="Highlight"><span class="mk">&#9733;</span></button><button data-act="fmt" data-c="ul" aria-label="Bullets">&#8226;&#8801;</button></div><div id="ebody" class="field rich" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Start writing">'+(it.html||esc(it.body||'').replace(/\n/g,'<br>'))+'</div>';
   if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off">'+(it.goal?'<input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in">':'')+'<button class="btn primary">Add</button></form>'+(it.routine?'<p class="note">Repeats every day. Ticks reset at midnight.</p>':'')+sortRow('item',it.sort||'oldest',[['oldest','Oldest first'],['newest','Newest first'],['name','A to Z']].concat(it.goal?[['days','Days left']]:[]))+'<div id="rows"></div>';
   if(it.type==='journal')body='<textarea id="jt" class="field" style="min-height:110px" placeholder="Write today\'s entry"></textarea><div class="acts"><button class="btn primary grow" data-act="jsave">Save entry</button></div>'+sortRow('item',it.sort||'newest',[['newest','Newest first'],['oldest','Oldest first']])+'<div id="entries"></div>';
   $('#editor').innerHTML='<div class="inner"><div class="edbar"><button class="btn" data-act="close">Back</button><button class="btn danger" data-act="del" data-kind="item" data-id="'+id+'">Delete</button></div>'+

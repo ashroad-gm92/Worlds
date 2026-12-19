@@ -4,9 +4,9 @@
     <color name="pd_bg">#1E1A17</color>
     <color name="pd_ink">#F2EDE6</color>
     <color name="pd_muted">#B5ABA0</color>
-    <color name="pd_accent">#FF8A3D</color>
+    <color name="pd_accent">#F29A5C</color>
     <color name="pd_on_accent">#14110F</color>
     <color name="pd_teal">#5CC8C0</color>
-    <color name="pd_bad">#FF6B6B</color>
+    <color name="pd_bad">#F2547D</color>
     <color name="pd_line">#2DF2EDE6</color>
 </resources>

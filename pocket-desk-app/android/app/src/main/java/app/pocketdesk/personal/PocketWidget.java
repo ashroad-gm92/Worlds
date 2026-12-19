@@ -1,5 +1,6 @@
 package app.pocketdesk.personal;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -21,9 +22,34 @@ import org.json.JSONObject;
 public class PocketWidget extends AppWidgetProvider {
     static final String ACT_TOGGLE = "app.pocketdesk.personal.TOGGLE";
     static final String ACT_REFRESH = "app.pocketdesk.personal.REFRESH";
+    static final String ACT_TICK = "app.pocketdesk.personal.TICK";
+    private static final long TICK_MS = 5 * 60 * 1000L;
+
+    private static PendingIntent tickIntent(Context c) {
+        Intent i = new Intent(c, PocketWidget.class).setAction(ACT_TICK);
+        return PendingIntent.getBroadcast(c, 7, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Redraws widgets every 5 minutes while the phone is awake (no wake-ups, so no battery cost when idle). */
+    static void scheduleTick(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + TICK_MS, TICK_MS, tickIntent(c));
+    }
+
+    @Override
+    public void onEnabled(Context c) {
+        scheduleTick(c);
+    }
+
+    @Override
+    public void onDisabled(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(tickIntent(c));
+    }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        scheduleTick(c);
         for (int id : ids) render(c, m, id);
     }
 
@@ -43,7 +69,7 @@ public class PocketWidget extends AppWidgetProvider {
         if (ACT_TOGGLE.equals(a)) {
             String list = i.getStringExtra("list");
             if (Store.toggleRow(c, list, i.getStringExtra("row"))) refreshList(c, list);
-        } else if (ACT_REFRESH.equals(a) || Intent.ACTION_DATE_CHANGED.equals(a)
+        } else if (ACT_REFRESH.equals(a) || ACT_TICK.equals(a) || Intent.ACTION_DATE_CHANGED.equals(a)
                 || "android.intent.action.TIME_SET".equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) {
             WidgetUpdater.updateAll(c);
         } else {
