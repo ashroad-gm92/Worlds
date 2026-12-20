@@ -111,13 +111,9 @@ label{display:block;font:600 12px var(--font-ui);text-transform:uppercase;letter
 .donebar span:last-child{color:var(--muted);font-weight:400}
 .hint{margin-top:8px;font-size:14px}
 .note{color:var(--muted);font-size:14px;margin:0 0 8px}
-/* sort row */
-.sortrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-.sortrow label{margin:0}
-.sortrow select{width:auto;flex:none;min-height:40px;padding:4px 12px}
 /* writing toolbar and rich note */
 .rtb{display:flex;gap:8px;margin-bottom:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0}
-.rtb button{width:48px;height:48px;padding:0;border:0;border-radius:12px;background:var(--surface2);font-weight:600;font-size:16px}
+.rtb button{width:48px;height:48px;padding:0;border:0;border-radius:12px;background:var(--surface2);font-weight:600;font-size:20px}
 .rtb button:active{filter:brightness(1.2)}
 .rtb .mk{background:var(--mark);border-radius:4px;padding:0 4px}
 .rich{min-height:46vh;line-height:1.6;font-family:var(--font-read);overflow-wrap:anywhere;white-space:pre-wrap}
@@ -301,21 +297,35 @@ function timerCard(it,asButton){
     '</div><div class="sub" data-state></div>';
   return '<button class="card" data-act="open" data-id="'+it.id+'" data-t="'+it.id+'">'+inner+'</button>';
 }
-function sortRow(scope,val,opts){
-  return '<div class="sortrow"><label for="sort-'+scope+'">Sort</label><select id="sort-'+scope+'" class="field" data-sort="'+scope+'">'+
-    opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
+/* Adaptive order, all on the phone: what is urgent first, then what you use most (recent use counts more). */
+const HALF=7*864e5;
+function heat(o){const u=o.use;return u?u.n*Math.pow(.5,(Date.now()-u.t)/HALF):0}
+function bump(o){const u=o.use,now=Date.now();o.use={n:(u?u.n*Math.pow(.5,(now-u.t)/HALF):0)+1,t:now}}
+function urgency(it){
+  const now=Date.now();
+  if(it.type==='timer'){const d=(effTarget(it)-now)/864e5;return d<0?-5:d<=1?6:d<=7?4:d<=30?2:.5}
+  if(it.type==='list'){
+    const open=it.rows.filter(r=>!r.done);
+    if(!open.length)return -2;
+    let u=1;
+    if(it.routine)u=3;
+    if(it.goal){const today=dkey(new Date());
+      if(open.some(r=>r.due&&r.due<today))u=5;else if(open.some(r=>r.due&&r.due<=dkey(new Date(now+864e5))))u=4;else u=2}
+    return u;
+  }
+  if(it.type==='journal')return it.entries.some(e=>dkey(new Date(e.ts))===dkey(new Date()))?0:1;
+  return 0;
 }
+function score(it){return urgency(it)+heat(it)+(Date.now()-it.updated<864e5?1:0)}
 function workshopHTML(){
   const f=curFolder(),fid=f?f.id:null;
   const items=db.items.filter(i=>(i.folder||null)===fid);
   const folders=f?[]:db.folders.slice();
-  const so=db.sort||'recent',nm=x=>(x.title||x.name||'').toLowerCase(),rank={list:0,note:1,journal:2,timer:3};
-  if(so==='name'){items.sort((a,b)=>nm(a).localeCompare(nm(b)));folders.sort((a,b)=>nm(a).localeCompare(nm(b)))}
-  else if(so==='type')items.sort((a,b)=>(rank[a.type]-rank[b.type])||nm(a).localeCompare(nm(b)));
-  else if(so==='soon')items.sort((a,b)=>(a.type==='timer'?0:1)-(b.type==='timer'?0:1)||(a.type==='timer'?effTarget(a)-effTarget(b):b.updated-a.updated));
-  else items.sort((a,b)=>b.updated-a.updated);
+  items.sort((a,b)=>score(b)-score(a)||b.updated-a.updated);
+  const fscore=x=>heat(x)+Math.max(-2,...db.items.filter(i=>i.folder===x.id).map(score));
+  folders.sort((a,b)=>fscore(b)-fscore(a));
   if(!folders.length&&!items.length)return '<div class="empty"><b>'+(f?'This folder is empty':'Nothing here yet')+'</b>Tap the plus to begin.<i></i></div>';
-  let h=(folders.length+items.length>1?sortRow('workshop',so,[['recent','Recent'],['name','A to Z'],['type','Type'],['soon','Countdowns first']]):'')+folders.map(x=>{const n=db.items.filter(i=>i.folder===x.id).length;
+  let h=folders.map(x=>{const n=db.items.filter(i=>i.folder===x.id).length;
     return '<button class="card" data-act="folder" data-f="'+x.id+'"><div class="cap">Folder</div><h3>'+esc(x.name)+'</h3><p>'+n+(n===1?' item':' items')+'</p></button>'}).join('');
   h+=items.map(i=>{
     if(i.type==='timer')return timerCard(i);
@@ -414,11 +424,11 @@ function daysSheet(it,r){
 
 /* ---- editor ---- */
 function openEditor(id){
-  const it=getItem(id);if(!it)return;ui.open=id;ui.showDone=false;
+  const it=getItem(id);if(!it)return;ui.open=id;ui.showDone=false;bump(it);
   let body='';
-  if(it.type==='note')body='<div class="rtb" id="rtb"><button data-act="fmt" data-c="h" aria-label="Heading">H</button><button data-act="fmt" data-c="b" aria-label="Bold"><b>B</b></button><button data-act="fmt" data-c="i" aria-label="Italic"><i>I</i></button><button data-act="fmt" data-c="mark" aria-label="Highlight"><span class="mk">&#9733;</span></button><button data-act="fmt" data-c="ul" aria-label="Bullets">&#8226;&#8801;</button></div><div id="ebody" class="field rich" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Start writing">'+(it.html||esc(it.body||'').replace(/\n/g,'<br>'))+'</div>';
-  if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off">'+(it.goal?'<input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in">':'')+'<button class="btn primary">Add</button></form>'+(it.routine?'<p class="note">Repeats every day. Ticks reset at midnight.</p>':'')+sortRow('item',it.sort||'oldest',[['oldest','Oldest first'],['newest','Newest first'],['name','A to Z']].concat(it.goal?[['days','Days left']]:[]))+'<div id="rows"></div>';
-  if(it.type==='journal')body='<textarea id="jt" class="field" style="min-height:110px" placeholder="Write today\'s entry"></textarea><div class="acts"><button class="btn primary grow" data-act="jsave">Save entry</button></div>'+sortRow('item',it.sort||'newest',[['newest','Newest first'],['oldest','Oldest first']])+'<div id="entries"></div>';
+  if(it.type==='note')body='<div class="rtb" id="rtb"><button data-act="fmt" data-c="undo" aria-label="Undo">&#8630;</button><button data-act="fmt" data-c="redo" aria-label="Redo">&#8631;</button><button data-act="fmt" data-c="h" aria-label="Heading">H</button><button data-act="fmt" data-c="b" aria-label="Bold"><b>B</b></button><button data-act="fmt" data-c="i" aria-label="Italic"><i>I</i></button><button data-act="fmt" data-c="mark" aria-label="Highlight"><span class="mk">&#9733;</span></button><button data-act="fmt" data-c="ul" aria-label="Bullets">&#8226;&#8801;</button></div><div id="ebody" class="field rich" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Start writing">'+(it.html||esc(it.body||'').replace(/\n/g,'<br>'))+'</div>';
+  if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off">'+(it.goal?'<input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in">':'')+'<button class="btn primary">Add</button></form>'+(it.routine?'<p class="note">Repeats every day. Ticks reset at midnight.</p>':'')+'<div id="rows"></div>';
+  if(it.type==='journal')body='<textarea id="jt" class="field" style="min-height:110px" placeholder="Write today\'s entry"></textarea><div class="acts"><button class="btn primary grow" data-act="jsave">Save entry</button></div>'+'<div id="entries"></div>';
   $('#editor').innerHTML='<div class="inner"><div class="edbar"><button class="btn" data-act="close">Back</button><button class="btn danger" data-act="del" data-kind="item" data-id="'+id+'">Delete</button></div>'+
     '<input id="etitle" class="etitle" placeholder="Title" value="'+esc(it.title)+'">'+body+
     '<label for="efolder">Folder</label><select id="efolder" class="field"><option value="">Workshop (none)</option>'+db.folders.map(f=>'<option value="'+f.id+'"'+(f.id===it.folder?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div>';
@@ -438,8 +448,7 @@ function rowHTML(r,goal){
 }
 function rows(){
   const it=getItem(ui.open);if(!it)return;
-  const so=it.sort||'oldest';
-  const open=it.rows.filter(r=>!r.done).sort(so==='newest'?(a,b)=>b.created-a.created:so==='name'?(a,b)=>a.text.toLowerCase().localeCompare(b.text.toLowerCase()):so==='days'?(a,b)=>(a.due?dnum(a.due):1e9)-(b.due?dnum(b.due):1e9)||a.created-b.created:(a,b)=>a.created-b.created);
+  const open=it.rows.filter(r=>!r.done).sort(it.goal?(a,b)=>(a.due?dnum(a.due):1e9)-(b.due?dnum(b.due):1e9)||a.created-b.created:(a,b)=>a.created-b.created);
   const done=it.rows.filter(r=>r.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   let h=open.map(r=>rowHTML(r,it.goal)).join('');
   if(!open.length&&it.rows.length)h='<p class="muted" style="margin-top:10px">Nothing open.</p>';
@@ -451,7 +460,7 @@ function rows(){
 }
 function entries(){
   const it=getItem(ui.open);if(!it)return;
-  const es=it.entries.slice().sort(it.sort==='oldest'?(a,b)=>a.ts-b.ts:(a,b)=>b.ts-a.ts);
+  const es=it.entries.slice().sort((a,b)=>b.ts-a.ts);
   let h='',last='';
   es.forEach(e=>{
     const d=new Date(e.ts),key=d.toDateString();
@@ -481,10 +490,10 @@ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest(
 function toggleMark(ed){
   const sl=getSelection();if(!sl.rangeCount)return;const r=sl.getRangeAt(0);
   let n=r.commonAncestorContainer;n=n.nodeType===1?n:n.parentNode;const m=n.closest?n.closest('mark'):null;
-  if(m&&ed.contains(m)){const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);return}
+  if(m&&ed.contains(m)){const nr=document.createRange();nr.selectNode(m);sl.removeAllRanges();sl.addRange(nr);document.execCommand('insertHTML',false,m.innerHTML);return}
   if(r.collapsed){toast('Select some text first');return}
-  const mk=document.createElement('mark');mk.appendChild(r.extractContents());r.insertNode(mk);
-  sl.removeAllRanges();const nr=document.createRange();nr.selectNodeContents(mk);sl.addRange(nr);
+  const d=document.createElement('div');d.appendChild(r.cloneContents());
+  document.execCommand('insertHTML',false,'<mark>'+d.innerHTML+'</mark>');
 }
 function fmt(c){
   const ed=$('#ebody'),it=ui.open?getItem(ui.open):null;if(!ed||!it)return;
@@ -494,6 +503,8 @@ function fmt(c){
   else if(c==='i')document.execCommand('italic');
   else if(c==='ul')document.execCommand('insertUnorderedList');
   else if(c==='mark')toggleMark(ed);
+  else if(c==='undo')document.execCommand('undo');
+  else if(c==='redo')document.execCommand('redo');
   saveNote(it);
 }
 function touch(it){it.updated=Date.now();persist()}
@@ -518,8 +529,8 @@ function act(a,b){
     case 'add-lists':addSheet('lists');break;
     case 'add-writing':addSheet('writing');break;
     case 'edit-folder':folderSheet(curFolder());break;
-    case 'folder':ui.folder=b.dataset.f;render();scrollTo(0,0);break;
-    case 'open':{const x=getItem(b.dataset.id);if(!x)break;if(x.type==='timer')timerSheet(x);else openEditor(x.id);break}
+    case 'folder':{ui.folder=b.dataset.f;const fo=db.folders.find(x=>x.id===ui.folder);if(fo)bump(fo);save();render();scrollTo(0,0);break}
+    case 'open':{const x=getItem(b.dataset.id);if(!x)break;if(x.type==='timer'){bump(x);timerSheet(x)}else openEditor(x.id);break}
     case 'new-folder':folderSheet(null);break;
     case 'new-list':case 'new-note':case 'new-journal':newItem(a.slice(4));break;
     case 'new-goal':newItem('list','goal');break;
@@ -601,9 +612,6 @@ document.addEventListener('input',e=>{
   else if(t.classList.contains('rt')){const r=it.rows.find(x=>x.id===t.dataset.r);if(r){r.text=t.value;touch(it)}}
 });
 document.addEventListener('change',e=>{
-  const sc=e.target.dataset&&e.target.dataset.sort;
-  if(sc==='workshop'){db.sort=e.target.value;save();render();return}
-  if(sc==='item'&&ui.open){const it=getItem(ui.open);it.sort=e.target.value;touch(it);if(it.type==='list')rows();else entries();return}
   if(e.target.id==='efolder'&&ui.open){const it=getItem(ui.open);it.folder=e.target.value||null;touch(it)}
 });
 if(APP){APP.addListener('backButton',()=>{

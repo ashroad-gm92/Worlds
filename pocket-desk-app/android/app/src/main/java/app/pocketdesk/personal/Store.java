@@ -153,7 +153,7 @@ public class Store {
         return r.optBoolean("done", false);
     }
 
-    /** Open tasks of a list, oldest first. */
+    /** Open tasks of a list: oldest first; goals by days left. */
     static List<JSONObject> openRows(JSONObject list) {
         List<JSONObject> out = new ArrayList<>();
         JSONArray rows = list == null ? null : list.optJSONArray("rows");
@@ -163,7 +163,16 @@ public class Store {
                 if (r != null && !rowDone(list, r)) out.add(r);
             }
         }
-        java.util.Collections.sort(out, (a, b) -> Long.compare(a.optLong("created"), b.optLong("created")));
+        final boolean goal = list != null && list.optBoolean("goal", false);
+        java.util.Collections.sort(out, (a, b) -> {
+            if (goal) {
+                String da = a.isNull("due") ? "9999" : a.optString("due", "9999");
+                String db = b.isNull("due") ? "9999" : b.optString("due", "9999");
+                int c = da.compareTo(db);
+                if (c != 0) return c;
+            }
+            return Long.compare(a.optLong("created"), b.optLong("created"));
+        });
         return out;
     }
 
