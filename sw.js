@@ -1,5 +1,5 @@
-/* I.W.S offline shell: always tries the network first so updates arrive at once; falls back to the saved copy when offline. */
-const CACHE = 'iws-shell-1';
+/* Atlas offline shell: always tries the network first so updates arrive at once; falls back to the saved copy when offline. */
+const CACHE = 'atlas-shell-2';
 const FILES = ['./worlds.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });

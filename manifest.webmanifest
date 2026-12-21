@@ -1,2 +1,1 @@
-{"name":"I.W.S Infinite World Simulator","short_name":"I.W.S","start_url":"./worlds.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#14110F","theme_color":"#14110F",
-"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name": "Atlas", "short_name": "Atlas", "start_url": "./worlds.html", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#00573F", "theme_color": "#00573F", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
