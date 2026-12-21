@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/r_root" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:minHeight="48dp" android:orientation="horizontal" android:gravity="center_vertical">
-    <TextView android:id="@+id/r_type" android:layout_width="72dp" android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium" android:textColor="@color/pd_teal" android:textSize="11sp" android:maxLines="1"/>
+    android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/row_bg" android:paddingBottom="2dp">
+    <TextView android:id="@+id/r_type" android:layout_width="84dp" android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:textAllCaps="true" android:textColor="@color/pd_muted" android:textSize="14sp" android:maxLines="1"/>
     <TextView android:id="@+id/r_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-        android:fontFamily="sans-serif" android:textColor="@color/pd_ink" android:textSize="15sp" android:maxLines="2" android:ellipsize="end"/>
+        android:fontFamily="sans-serif" android:textStyle="bold" android:textColor="@color/pd_ink" android:textSize="16sp" android:maxLines="3" android:ellipsize="end"/>
 </LinearLayout>

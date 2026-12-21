@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/r_root" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:minHeight="36dp" android:orientation="horizontal" android:gravity="center_vertical">
+    android:minHeight="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/row_bg" android:paddingBottom="2dp">
     <TextView android:id="@+id/r_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-        android:fontFamily="sans-serif" android:textColor="@color/pd_ink" android:textSize="14sp" android:maxLines="1" android:ellipsize="end"/>
+        android:fontFamily="sans-serif" android:textStyle="bold" android:textColor="@color/pd_ink" android:textSize="16sp" android:maxLines="1" android:ellipsize="end"/>
     <TextView android:id="@+id/r_dur" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:fontFamily="sans-serif" android:layout_marginStart="8dp" android:textColor="@color/pd_muted" android:textSize="14sp" android:maxLines="1"/>
+        android:fontFamily="sans-serif" android:textStyle="bold" android:layout_marginStart="8dp" android:paddingLeft="6dp" android:paddingRight="6dp" android:paddingTop="2dp" android:paddingBottom="2dp"
+        android:background="@color/pd_neu_bg" android:textColor="@color/pd_neu_fg" android:textSize="14sp" android:maxLines="1"/>
 </LinearLayout>

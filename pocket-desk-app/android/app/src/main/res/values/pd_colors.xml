@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="pd_screen">#FAF6F0</color>
+    <color name="pd_screen">#FFFFFF</color>
     <color name="pd_bg">#FFFFFF</color>
-    <color name="pd_ink">#1C1815</color>
-    <color name="pd_muted">#5E554D</color>
-    <color name="pd_accent">#B04508</color>
-    <color name="pd_on_accent">#FFFFFF</color>
-    <color name="pd_teal">#0F766E</color>
-    <color name="pd_bad">#C92A5E</color>
-    <color name="pd_line">#291C1815</color>
+    <color name="pd_band">#00573F</color>
+    <color name="pd_ink">#111111</color>
+    <color name="pd_muted">#4A4F4C</color>
+    <color name="pd_rule">#111111</color>
+    <color name="pd_green">#00573F</color>
+    <color name="pd_ok_bg">#00573F</color>
+    <color name="pd_ok_fg">#FFFFFF</color>
+    <color name="pd_bad_bg">#C8102E</color>
+    <color name="pd_bad_fg">#FFFFFF</color>
+    <color name="pd_warn_bg">#FFD100</color>
+    <color name="pd_warn_fg">#111111</color>
+    <color name="pd_neu_bg">#111111</color>
+    <color name="pd_neu_fg">#FFFFFF</color>
 </resources>

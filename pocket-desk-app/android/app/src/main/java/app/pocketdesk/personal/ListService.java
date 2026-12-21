@@ -105,8 +105,9 @@ public class ListService extends RemoteViewsService {
             rv.setTextViewText(R.id.r_text, r.optString("text"));
             if (goal && !r.isNull("due")) {
                 int n = Store.daysLeft(r.optString("due"));
-                rv.setTextViewText(R.id.r_chip, Store.dueLabel(n));
-                rv.setTextColor(R.id.r_chip, c.getColor(n < 0 ? R.color.pd_bad : R.color.pd_teal));
+                rv.setTextViewText(R.id.r_chip, (n < 0 ? "\u2715 " : n == 0 ? "! " : "") + Store.dueLabel(n));
+                rv.setInt(R.id.r_chip, "setBackgroundResource", n < 0 ? R.color.pd_bad_bg : n == 0 ? R.color.pd_warn_bg : R.color.pd_neu_bg);
+                rv.setTextColor(R.id.r_chip, c.getColor(n < 0 ? R.color.pd_bad_fg : n == 0 ? R.color.pd_warn_fg : R.color.pd_neu_fg));
                 rv.setViewVisibility(R.id.r_chip, android.view.View.VISIBLE);
             } else {
                 rv.setViewVisibility(R.id.r_chip, android.view.View.GONE);
