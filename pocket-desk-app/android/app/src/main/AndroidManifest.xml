@@ -25,6 +25,9 @@
         <activity android:name=".QuickAddActivity" android:exported="false" android:theme="@style/PdDialog"
             android:excludeFromRecents="true" android:taskAffinity="" />
 
+        <activity android:name=".RowActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" android:taskAffinity="" />
+
         <activity android:name=".ConfigActivity" android:exported="true" android:theme="@style/PdDialog"
             android:excludeFromRecents="true" android:taskAffinity="">
             <intent-filter>

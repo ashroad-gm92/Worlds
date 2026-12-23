@@ -159,10 +159,10 @@ public class PocketWidget extends AppWidgetProvider {
         v.setEmptyView(R.id.w_list, R.id.w_empty);
         v.setViewVisibility(R.id.w_list, View.VISIBLE);
         v.setTextViewText(R.id.w_empty, listEmpty(l));
-        Intent t = new Intent(c, PocketWidget.class);
-        t.setAction(ACT_TOGGLE);
-        t.setData(Uri.parse("pd://toggle/" + id));
-        v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getBroadcast(c, id, t, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
+        Intent t = new Intent(c, RowActivity.class);
+        t.setData(Uri.parse("pd://row/" + id));
+        t.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(c, id, t, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
         Intent a = new Intent(c, QuickAddActivity.class);
         a.putExtra("list", key);
         a.setData(Uri.parse("pd://add/" + id));

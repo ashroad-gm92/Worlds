@@ -87,6 +87,12 @@ nav div{display:flex;max-width:640px;margin:0 auto}
 .overlay .inner{max-width:640px;margin:0 auto;padding:16px max(24px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
 .edbar{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#00573F;padding:12px max(24px,env(safe-area-inset-right,0px)) 12px max(24px,env(safe-area-inset-left,0px))}
 .edbar .btn.danger{background:var(--bad-bg);color:var(--bad-fg);border-color:var(--bad-bg)}
+.ico{display:inline-block;width:1.5em;text-align:center;margin-right:6px;font-family:'Noto Color Emoji','Apple Color Emoji',sans-serif;font-weight:400}
+.trow{display:flex;gap:12px;align-items:flex-start}.trow .etitle{flex:1;min-width:0}
+.icbtn{flex:none;width:52px;height:52px;border:3px solid var(--rule);background:var(--panel);font:400 26px/1 sans-serif;color:inherit;padding:0}
+.icgrid{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}.icgrid[hidden]{display:none}
+.icgrid button{width:48px;height:48px;border:2px solid var(--rule);background:var(--bg);font:400 24px/1 sans-serif;padding:0}
+.icgrid button.auto{width:auto;padding:0 12px;font:700 16px/1 var(--font-ui)}
 .etitle{width:100%;border:0;border-bottom:3px solid var(--rule);background:transparent;font:700 28px/1.25 var(--font-ui);padding:8px 0;margin-bottom:16px;outline:none}
 .etitle:focus{border-bottom-color:var(--green)}
 .field{width:100%;border:3px solid var(--rule);background:var(--bg);padding:8px 12px;min-height:48px;font-size:16px;outline:none}
@@ -227,25 +233,28 @@ const curFolder=()=>ui.folder?db.folders.find(f=>f.id===ui.folder):null;
 
 let widgetsReady=!DB,pending=null,appVer='1.0';
 if(APP&&APP.getInfo)APP.getInfo().then(i=>{appVer=i.version+' (build '+i.build+')'}).catch(()=>{});
-const folderOf=i=>{const f=i.folder&&db.folders.find(x=>x.id===i.folder);return f?f.name:''};
+const folderOf=i=>{const f=i.folder&&db.folders.find(x=>x.id===i.folder);return f?iconOf(f)+' '+f.name:''};
 function pushWidgets(){
   if(!DB||!widgetsReady)return;
   try{
     const snap={
-      timers:db.items.filter(i=>i.type==='timer').map(t=>({id:t.id,title:t.title||'Untitled',target:effTarget(t),anchor:t.target,repeat:t.repeat||'',folder:folderOf(t),fid:t.folder||''})),
-      lists:db.items.filter(i=>i.type==='list').map(l=>({id:l.id,title:l.title||'Untitled',goal:!!l.goal,routine:!!l.routine,folder:folderOf(l),fid:l.folder||'',
+      timers:db.items.filter(i=>i.type==='timer').map(t=>({id:t.id,title:iconOf(t)+' '+(t.title||'Untitled'),target:effTarget(t),anchor:t.target,repeat:t.repeat||'',folder:folderOf(t),fid:t.folder||''})),
+      lists:db.items.filter(i=>i.type==='list').map(l=>({id:l.id,title:iconOf(l)+' '+(l.title||'Untitled'),goal:!!l.goal,routine:!!l.routine,folder:folderOf(l),fid:l.folder||'',
         rows:l.rows.map(r=>({id:r.id,text:r.text,done:!!r.done,doneDay:r.doneDay||null,due:r.due||null,created:r.created,doneAt:r.doneAt||null}))})),
-      notes:db.items.filter(i=>i.type==='note').map(n=>({id:n.id,title:n.title||'Untitled',body:n.body||'',folder:folderOf(n),fid:n.folder||''})),
-      folders:db.folders.map(f=>({id:f.id,name:f.name,items:db.items.filter(i=>i.folder===f.id).map(i=>({id:i.id,type:i.type,goal:!!i.goal,routine:!!i.routine,title:i.title||'Untitled'}))}))
+      notes:db.items.filter(i=>i.type==='note').map(n=>({id:n.id,title:iconOf(n)+' '+(n.title||'Untitled'),body:n.body||'',folder:folderOf(n),fid:n.folder||''})),
+      folders:db.folders.map(f=>({id:f.id,name:iconOf(f)+' '+f.name,items:db.items.filter(i=>i.folder===f.id).map(i=>({id:i.id,type:i.type,goal:!!i.goal,routine:!!i.routine,title:iconOf(i)+' '+(i.title||'Untitled')}))}))
     };
     DB.saveWidgetData({json:JSON.stringify(snap)}).catch(()=>{});
   }catch(e){}
 }
 function applyOps(ops){
-  let ch=false;
+  let ch=false;const bumped={};
   ops.forEach(o=>{
     const l=getItem(o.list);if(!l||l.type!=='list')return;
+    if(!bumped[l.id]){bumped[l.id]=1;bump(l)}
     if(o.t==='toggle'){const r=l.rows.find(x=>x.id===o.row);if(r){r.done=!!o.done;r.doneAt=o.done?o.ts:null;if(l.routine)r.doneDay=o.done?dkey(new Date(o.ts)):null;l.updated=Math.max(l.updated||0,o.ts);ch=true}}
+    if(o.t==='edit'){const r=l.rows.find(x=>x.id===o.row);if(r){r.text=o.text;r.due=o.due||null;l.updated=Math.max(l.updated||0,o.ts);ch=true}}
+    if(o.t==='del'){const n=l.rows.length;l.rows=l.rows.filter(x=>x.id!==o.row);if(l.rows.length!==n){l.updated=Math.max(l.updated||0,o.ts);ch=true}}
     if(o.t==='add'&&o.row&&!l.rows.some(x=>x.id===o.row.id)){l.rows.push({id:o.row.id,text:o.row.text,done:false,created:o.row.created,due:o.row.due||null});l.updated=Math.max(l.updated||0,o.ts);ch=true}
   });
   if(ch||rollover()){save();render();const it=ui.open?getItem(ui.open):null;if(it&&it.type==='list')rows()}
@@ -296,7 +305,7 @@ const plate=(k,t)=>'<span class="plate'+(k?' '+k:'')+'">'+(k==='ok'?IC.check:k==
 function render(){
   const t=ui.tab,f=curFolder();
   if(ui.folder&&!f)ui.folder=null;
-  $('#title').textContent=t==='workshop'?(f?f.name:'Workshop'):t==='analysis'?'Analysis':'Settings';
+  $('#title').textContent=t==='workshop'?(f?iconOf(f)+' '+f.name:'Workshop'):t==='analysis'?'Analysis':'Settings';
   $('#back').hidden=!(t==='workshop'&&f);
   $('#hedit').hidden=!(t==='workshop'&&f);
   $('#fab').hidden=t!=='workshop';
@@ -311,9 +320,27 @@ function render(){
 function timerCard(it,n){
   const d=(effTarget(it)-Date.now())/864e5;
   const pl=d<0?plate('bad','Passed'):d<=7?plate('warn',d<1?'Today':Math.ceil(d)+' days'):plate('',d>=365?(d/365).toFixed(1)+' years':Math.ceil(d)+' days');
-  return '<button class="sign" data-act="open" data-id="'+it.id+'" data-t="'+it.id+'"><span class="sq">'+n+'</span><span class="lab"><b>'+esc(it.title||'Untitled')+'</b><small>Countdown'+(it.repeat?', repeats '+REPEATS[it.repeat]:'')+'</small></span>'+pl+
+  return '<button class="sign" data-act="open" data-id="'+it.id+'" data-t="'+it.id+'"><span class="sq">'+n+'</span><span class="lab"><b>'+ico(it)+esc(it.title||'Untitled')+'</b><small>Countdown'+(it.repeat?', repeats '+REPEATS[it.repeat]:'')+'</small></span>'+pl+
     '<div class="stats">'+[['y','Yrs'],['m','Mos'],['d','Days'],['h','Hrs'],['mi','Min'],['s','Sec']].map(u=>'<div class="u"><b data-u="'+u[0]+'">0</b><span>'+u[1]+'</span></div>').join('')+'</div><div class="sub" data-state></div></button>';
 }
+/* Emoji for quick recognition: you can pick one, otherwise it is chosen from the title (offline word list). */
+const KW=[['🛒','shopping grocery groceries buy market store errand supermarket'],['🍽️','food cook cooking recipe dinner lunch breakfast meal eat restaurant diet'],['📚','exam study school homework learn course class college lecture revision test syllabus university'],['💰','money budget bill bills pay rent bank finance salary tax savings loan income expense'],['🩺','health doctor medicine pill clinic dentist hospital checkup'],['🏋️','gym workout exercise fitness run running yoga walk sport training'],['😴','sleep nap bedtime rest'],['✈️','travel trip flight hotel holiday vacation tour visa passport'],['🏠','home house clean cleaning chores laundry kitchen room furniture'],['🚗','car bike vehicle drive fuel service'],['🎁','birthday anniversary party gift celebration'],['💍','wedding marriage engagement'],['📞','call phone calls'],['📧','email mail message messages reply'],['💻','code coding app dev bug program software website laptop computer'],['🎬','movie film show series watch video youtube'],['🎵','music song playlist guitar piano'],['🎮','game games gaming'],['📖','book books read reading novel story write writing'],['📓','journal diary mood gratitude reflection'],['👪','family kids mom dad baby parents'],['👥','friend friends people social meet meeting'],['🐾','pet dog cat pets'],['🌱','garden plant plants grow'],['🔧','repair fix tools maintenance'],['📷','photo photos camera'],['🎨','art draw drawing design paint'],['📰','news'],['💧','water drink'],['📄','document documents paper form forms legal'],['💼','work office job project projects career business client'],['💡','idea ideas brainstorm thought thoughts'],['🎯','goal goals target plan plans objective'],['🔁','routine daily habit habits morning evening'],['⏳','countdown retirement future years life deadline']];
+const PICK=['✅','🎯','🔁','🗒️','📓','⏳','📁','🛒','🍽️','📚','💼','💰','🩺','🏋️','😴','✈️','🏠','🚗','💡','🎁','📞','📧','💻','🎬','🎵','🎮','📖','👪','👥','🐾','🌱','🛍️','🔧','📷','🎨','📰','💍','💧','📄','⭐','❤️','🔥'];
+function autoIcon(t){
+  const w=(t||'').toLowerCase().match(/[a-z]+/g)||[];
+  for(let i=0;i<KW.length;i++){const ks=KW[i][1].split(' ');
+    for(let j=0;j<ks.length;j++){const x=ks[j];if(w.some(y=>y===x||(x.length>=5&&y.indexOf(x)===0)))return KW[i][0]}}
+  return '';
+}
+function typeIcon(o){return o.type==='list'?(o.routine?'🔁':o.goal?'🎯':'✅'):({note:'🗒️',journal:'📓',timer:'⏳'})[o.type]||'📁'}
+function iconOf(o){return o.ic||autoIcon(o.title||o.name)||typeIcon(o)}
+function ico(o){return '<span class="ico" aria-hidden="true">'+iconOf(o)+'</span>'}
+function icPicker(o,def,inp,wid){
+  const cur=o&&o.ic||'';
+  return '<div class="icwrap" id="'+(wid||'icw')+'" data-v="'+cur+'" data-def="'+def+'"><div class="trow"><button type="button" class="icbtn" data-act="icgrid" aria-label="Choose an emoji for the title">'+(cur||(o&&autoIcon(o.title||o.name))||def)+'</button>'+inp+'</div>'+
+    '<div class="icgrid" hidden><button type="button" class="auto" data-act="icpick" data-e="">Auto</button>'+PICK.map(e=>'<button type="button" data-act="icpick" data-e="'+e+'" aria-label="Emoji '+e+'">'+e+'</button>').join('')+'</div></div>';
+}
+function icRefresh(wrap,title){if(!wrap)return;const b=wrap.querySelector('.icbtn');if(b)b.textContent=wrap.dataset.v||autoIcon(title)||wrap.dataset.def}
 /* Adaptive order, all on the phone: what is urgent first, then what you use most (recent use counts more). */
 const HALF=7*864e5;
 function heat(o){const u=o.use;return u?u.n*Math.pow(.5,(Date.now()-u.t)/HALF):0}
@@ -325,9 +352,10 @@ function urgency(it){
     const open=it.rows.filter(r=>!r.done);
     if(!open.length)return -2;
     let u=1;
-    if(it.routine)u=3;
+    if(it.routine)u=new Date().getHours()>=18?4:3;
     if(it.goal){const today=dkey(new Date());
-      if(open.some(r=>r.due&&r.due<today))u=5;else if(open.some(r=>r.due&&r.due<=dkey(new Date(now+864e5))))u=4;else u=2}
+      const late=open.filter(r=>r.due&&r.due<today).length;
+      if(late)u=5+Math.min(2,late*.5);else if(open.some(r=>r.due&&r.due<=dkey(new Date(now+864e5))))u=4;else u=2}
     return u;
   }
   if(it.type==='journal')return it.entries.some(e=>dkey(new Date(e.ts))===dkey(new Date()))?0:1;
@@ -349,7 +377,7 @@ function itemRow(i,n){
   }
   if(i.type==='note')sub='Note · '+((i.body||'').replace(/\s+/g,' ').slice(0,80)||'empty');
   if(i.type==='journal'){const k=i.entries.length;sub='Journal · '+k+(k===1?' entry':' entries')}
-  return '<button class="sign" data-act="open" data-id="'+i.id+'"><span class="sq">'+n+'</span><span class="lab"><b>'+esc(i.title||'Untitled')+'</b><small>'+esc(sub)+'</small></span>'+pl+'</button>';
+  return '<button class="sign" data-act="open" data-id="'+i.id+'"><span class="sq">'+n+'</span><span class="lab"><b>'+ico(i)+esc(i.title||'Untitled')+'</b><small>'+esc(sub)+'</small></span>'+pl+'</button>';
 }
 function workshopHTML(){
   const f=curFolder(),fid=f?f.id:null;
@@ -361,7 +389,7 @@ function workshopHTML(){
   if(!folders.length&&!items.length)return '<div class="empty"><b>'+(f?'This folder is empty':'Nothing here yet')+'</b>Tap the plus to add a list, note, countdown or folder.</div>';
   let n=0;
   let h=folders.map(x=>{n++;const c=db.items.filter(i=>i.folder===x.id).length;
-    return '<button class="sign" data-act="folder" data-f="'+x.id+'"><span class="sq">'+n+'</span><span class="lab"><b>'+esc(x.name)+'</b><small>Folder · '+c+(c===1?' item':' items')+'</small></span></button>'}).join('');
+    return '<button class="sign" data-act="folder" data-f="'+x.id+'"><span class="sq">'+n+'</span><span class="lab"><b>'+ico(x)+esc(x.name)+'</b><small>Folder · '+c+(c===1?' item':' items')+'</small></span></button>'}).join('');
   h+=items.map(i=>{n++;return i.type==='timer'?timerCard(i,n):itemRow(i,n)}).join('');
   return h;
 }
@@ -410,8 +438,7 @@ function settingsHTML(){
   return '<div class="sect"><h3>Backup</h3><p>Save everything to a file on your phone. Pick a folder such as Downloads.</p><button class="btn primary" data-act="save-backup">Save backup file</button></div>'+
     '<div class="sect"><h3>Restore or import</h3><p>Choose a backup or project file. Then pick: add it to what you have, or replace everything.</p><button class="btn" data-act="restore-file">Choose a file</button></div>'+
     '<div class="sect"><h3>Report a problem</h3><p>One or two lines about what felt wrong. Saved on this phone only.</p>'+
-      '<form data-submit="save-report"><label for="rtag">Screen or project (optional)</label><input id="rtag" class="field" autocomplete="off" placeholder="Widget, Notes, Exam plan">'+
-      '<label for="rtext">What felt wrong</label><textarea id="rtext" class="field" rows="3" required></textarea>'+
+      '<form data-submit="save-report"><label for="rtext">What felt wrong</label><textarea id="rtext" class="field" rows="3" required></textarea>'+
       '<div class="acts"><button class="btn primary">Save report</button></div></form>'+
       reps.map(r=>'<div class="rep"><small>'+esc(fmtDate(r.ts))+(r.tag?' · '+esc(r.tag):'')+' · '+esc(r.ver)+'</small>'+esc(r.text)+' <button class="btn sm" data-act="del" data-kind="report" data-id="'+r.id+'">Delete</button></div>').join('')+'</div>'+
     '<div class="sect"><h3>Export for Axis</h3><p>Makes one small file with your reports and a few counts. You see everything inside before you save it. Attach it in chat as "Axis + report: Helm".</p><button class="btn" data-act="export-preview">Review export</button></div>'+
@@ -448,7 +475,7 @@ function addSheet(step){
 }
 function folderSheet(f){
   sheet('<form data-submit="save-folder" data-id="'+(f?f.id:'')+'"><h2>'+(f?'Folder':'New folder')+'</h2><label for="fname">Name</label>'+
-    '<input id="fname" class="field" required value="'+(f?esc(f.name):'')+'" autocomplete="off"><div class="acts"><button class="btn primary grow">'+(f?'Save name':'Create folder')+'</button>'+
+    icPicker(f,'📁','<input id="fname" class="field" required value="'+(f?esc(f.name):'')+'" autocomplete="off" style="flex:1;min-width:0">')+'<div class="acts"><button class="btn primary grow">'+(f?'Save name':'Create folder')+'</button>'+
     (f?'<button type="button" class="btn danger" data-act="del" data-kind="folder" data-id="'+f.id+'">Delete</button>':'')+'<button type="button" class="btn" data-act="sheet-close">Cancel</button></div>'+
     (f?'<p class="muted hint">Deleting a folder keeps what is inside. It moves to the main Workshop.</p>':'')+'</form>');
   setTimeout(()=>{const n=$('#fname');if(n)n.focus()},30);
@@ -457,7 +484,7 @@ function timerSheet(it){
   let dv='',tv='09:00';
   if(it){const d=new Date(effTarget(it));dv=dkey(d);tv=pad(d.getHours())+':'+pad(d.getMinutes())}
   sheet('<form data-submit="save-timer" data-id="'+(it?it.id:'')+'"><h2>'+(it?'Countdown':'New countdown')+'</h2><label for="tname">Name</label>'+
-    '<input id="tname" class="field" required value="'+(it?esc(it.title):'')+'" placeholder="Goal, retirement, anniversary" autocomplete="off">'+
+    icPicker(it,'⏳','<input id="tname" class="field" required value="'+(it?esc(it.title):'')+'" placeholder="Goal, retirement, anniversary" autocomplete="off" style="flex:1;min-width:0">')+
     '<label for="tdate">Date</label><input id="tdate" class="field" type="date" required value="'+dv+'">'+
     '<div class="quick">'+[1,5,10,20].map(y=>'<button type="button" class="btn sm" data-act="quick" data-y="'+y+'">+'+y+' yr</button>').join('')+'</div>'+
     '<label for="ttime">Time</label><input id="ttime" class="field" type="time" value="'+tv+'">'+
@@ -482,7 +509,7 @@ function openEditor(id){
   if(it.type==='list')body='<form class="addrow" data-submit="add-row"><input id="newrow" class="field" placeholder="New task" autocomplete="off">'+(it.goal?'<input id="newdays" class="field days" type="number" inputmode="numeric" min="0" placeholder="days" aria-label="Days to do it in">':'')+'<button class="btn primary">Add</button></form>'+(it.routine?'<p class="note">Repeats every day. Ticks reset at midnight.</p>':'')+'<div id="rows"></div>';
   if(it.type==='journal')body='<textarea id="jt" class="field" style="min-height:110px" placeholder="Write today\'s entry"></textarea><div class="acts"><button class="btn primary grow" data-act="jsave">Save entry</button></div>'+'<div id="entries"></div>';
   $('#editor').innerHTML='<div class="inner"><div class="edbar"><button class="btn" data-act="close">Back</button><button class="btn danger" data-act="del" data-kind="item" data-id="'+id+'">Delete</button></div>'+
-    '<input id="etitle" class="etitle" placeholder="Title" value="'+esc(it.title)+'">'+body+
+    icPicker(it,typeIcon(it),'<input id="etitle" class="etitle" placeholder="Title" value="'+esc(it.title)+'">','icwe')+body+
     '<label for="efolder">Folder</label><select id="efolder" class="field"><option value="">Workshop (none)</option>'+db.folders.map(f=>'<option value="'+f.id+'"'+(f.id===it.folder?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select></div>';
   $('#editor').hidden=false;$('#editor').scrollTop=0;
   if(it.type==='list')rows();
@@ -611,6 +638,8 @@ function newItem(type,goal){
 function act(a,b){
   const it=ui.open?getItem(ui.open):null;
   switch(a){
+    case 'icgrid':{const g=b.closest('.icwrap').querySelector('.icgrid');g.hidden=!g.hidden;break}
+    case 'icpick':{const w=b.closest('.icwrap');w.dataset.v=b.dataset.e;const ti=ui.open&&it?it.title:(($('#fname')||$('#tname')||{}).value||'');icRefresh(w,ti);w.querySelector('.icgrid').hidden=true;if(it&&w.closest('#editor')){it.ic=b.dataset.e;touch(it)}break}
     case 'tab':ui.tab=b.dataset.tab;render();scrollTo(0,0);break;
     case 'up':ui.folder=null;render();break;
     case 'add':addSheet();break;
@@ -690,27 +719,30 @@ document.addEventListener('submit',e=>{
   }
   if(k==='save-report'){
     const tx=$('#rtext').value.trim();if(!tx)return;
-    (db.reports=db.reports||[]).push({id:uid(),ts:Date.now(),ver:appVer,tag:$('#rtag').value.trim(),text:tx.slice(0,600)});
+    (db.reports=db.reports||[]).push({id:uid(),ts:Date.now(),ver:appVer,text:tx.slice(0,600)});
     save();render();toast('Report saved');return;
   }
   if(k==='save-folder'){
     const n=$('#fname').value.trim();if(!n)return;
-    if(f.dataset.id){db.folders.find(x=>x.id===f.dataset.id).name=n}
-    else{const nf={id:uid(),name:n};db.folders.push(nf);ui.folder=nf.id}
+    const icv=$('#icw').dataset.v;
+    if(f.dataset.id){const fo=db.folders.find(x=>x.id===f.dataset.id);fo.name=n;fo.ic=icv}
+    else{const nf={id:uid(),name:n,ic:icv};db.folders.push(nf);ui.folder=nf.id}
     save();closeSheet();render();
   }
   if(k==='save-timer'){
     const n=$('#tname').value.trim(),d=$('#tdate').value,tm=$('#ttime').value||'09:00';if(!n||!d)return;
     const p=d.split('-').map(Number),q=tm.split(':').map(Number);
     const target=new Date(p[0],p[1]-1,p[2],q[0],q[1],0).getTime();
-    if(f.dataset.id){const it=getItem(f.dataset.id);it.title=n;it.target=target;it.repeat=$('#trep').value;it.updated=Date.now()}
-    else db.items.push({id:uid(),type:'timer',title:n,folder:ui.folder,updated:Date.now(),target:target,repeat:$('#trep').value,created:Date.now()});
+    if(f.dataset.id){const it=getItem(f.dataset.id);it.title=n;it.ic=$('#icw').dataset.v;it.target=target;it.repeat=$('#trep').value;it.updated=Date.now()}
+    else db.items.push({id:uid(),type:'timer',title:n,ic:$('#icw').dataset.v,folder:ui.folder,updated:Date.now(),target:target,repeat:$('#trep').value,created:Date.now()});
     save();closeSheet();render();
   }
 });
 document.addEventListener('input',e=>{
-  const t=e.target,it=ui.open?getItem(ui.open):null;if(!it)return;
-  if(t.id==='etitle'){it.title=t.value;touch(it)}
+  const t=e.target,it=ui.open?getItem(ui.open):null;
+  if(t.id==='fname'||t.id==='tname')icRefresh($('#icw'),t.value);
+  if(!it)return;
+  if(t.id==='etitle'){it.title=t.value;touch(it);icRefresh($('#icwe'),t.value)}
   else if(t.id==='ebody')saveNote(it)
   else if(t.classList.contains('rt')){const r=it.rows.find(x=>x.id===t.dataset.r);if(r){r.text=t.value;touch(it)}grow(t)}
 });

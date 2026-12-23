@@ -145,6 +145,55 @@ public class Store {
         }
     }
 
+    static synchronized boolean editRow(Context c, String listId, String rowId, String text, String due) {
+        try {
+            JSONObject s = snap(c);
+            JSONObject l = findById(s.optJSONArray("lists"), listId);
+            if (l == null) return false;
+            JSONObject r = findById(l.optJSONArray("rows"), rowId);
+            if (r == null) return false;
+            r.put("text", text);
+            r.put("due", due == null ? JSONObject.NULL : due);
+            saveSnap(c, s.toString());
+            JSONObject op = new JSONObject();
+            op.put("t", "edit");
+            op.put("list", listId);
+            op.put("row", rowId);
+            op.put("text", text);
+            op.put("due", due == null ? JSONObject.NULL : due);
+            op.put("ts", System.currentTimeMillis());
+            pushOp(c, op);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static synchronized boolean deleteRow(Context c, String listId, String rowId) {
+        try {
+            JSONObject s = snap(c);
+            JSONObject l = findById(s.optJSONArray("lists"), listId);
+            if (l == null) return false;
+            JSONArray rows = l.optJSONArray("rows");
+            JSONArray keep = new JSONArray();
+            for (int i = 0; rows != null && i < rows.length(); i++) {
+                JSONObject r = rows.optJSONObject(i);
+                if (r != null && !rowId.equals(r.optString("id"))) keep.put(r);
+            }
+            l.put("rows", keep);
+            saveSnap(c, s.toString());
+            JSONObject op = new JSONObject();
+            op.put("t", "del");
+            op.put("list", listId);
+            op.put("row", rowId);
+            op.put("ts", System.currentTimeMillis());
+            pushOp(c, op);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** A routine task counts as done only if it was ticked today. */
     static boolean rowDone(JSONObject list, JSONObject r) {
         if (list != null && list.optBoolean("routine", false)) {

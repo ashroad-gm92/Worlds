@@ -112,10 +112,17 @@ public class ListService extends RemoteViewsService {
             } else {
                 rv.setViewVisibility(R.id.r_chip, android.view.View.GONE);
             }
-            Intent fill = new Intent();
-            fill.putExtra("list", listId);
-            fill.putExtra("row", r.optString("id"));
-            rv.setOnClickFillInIntent(R.id.r_root, fill);
+            Intent tick = new Intent();
+            tick.putExtra("list", listId);
+            tick.putExtra("row", r.optString("id"));
+            tick.putExtra("mode", "tick");
+            rv.setOnClickFillInIntent(R.id.r_box, tick);
+            Intent edit = new Intent();
+            edit.putExtra("list", listId);
+            edit.putExtra("row", r.optString("id"));
+            edit.putExtra("mode", "edit");
+            rv.setOnClickFillInIntent(R.id.r_text, edit);
+            rv.setOnClickFillInIntent(R.id.r_chip, edit);
             return rv;
         }
 
