@@ -148,6 +148,8 @@ ul.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;g
 .toast.gold{background:var(--gold-bg);border-color:var(--gold)}
 .toast.out{opacity:0;transform:translateY(-8px)}
 .toast .tt{font-weight:600}
+/* Story page: Paper mode (Flux: long reading on Paper) */
+:root[data-read=paper] .log{--bg:#EEEFEA;--surface:#E4E6E0;--fg:#16191A;--muted:#4A4F4C;--line:#16191A;--accent:#00573F;background:#EEEFEA;color:#16191A}
 /* Flux 2.1: signs, not cards. Square, flat, 3px rules, plates with icon + word. */
 h1,.sheet h3,.card .t,.mark,.phead .ttl b{font-family:var(--display);font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
 h1{font-size:30px}
@@ -172,7 +174,10 @@ input[type=text],input[type=password],textarea{border:3px solid var(--line);back
 nav{background:var(--bg);border-top:3px solid var(--line)}
 nav button{color:var(--muted);font:700 16px/1.2 var(--ui);min-height:52px;border-top:5px solid transparent;margin-top:-3px}
 nav button[aria-current=page]{color:var(--fg);border-top-color:var(--accent)}
-.mark{font-size:44px;background:var(--band);color:var(--band-fg);padding:14px 16px;margin:0 -16px}
+.mark{font-size:44px;color:var(--band-fg);padding:0;margin:0}
+.homeband{background:var(--band);color:var(--band-fg);margin:calc(-1 * max(18px,env(safe-area-inset-top))) calc(-1 * max(16px,env(safe-area-inset-right))) 0 calc(-1 * max(16px,env(safe-area-inset-left)));padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+.homeband .sub{color:#DDF1E9}
+.homeband .btn{background:#fff;color:#111;border-color:#fff}
 .mark i{color:var(--band-fg)}
 .sub{font:700 14px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--muted)}
 .strip{border:0;border-bottom:3px solid var(--line);background:var(--gold-bg);color:var(--gold-fg);font:700 15px/1.35 var(--ui);padding:10px 16px}
@@ -184,14 +189,20 @@ nav button[aria-current=page]{color:var(--fg);border-top-color:var(--accent)}
 .grade{font:700 14px/1.3 var(--ui);padding:4px 10px;border:0;align-self:flex-start;background:#111;color:#fff}
 .grade.good{background:#00573F;color:#fff}
 .grade.bad{background:var(--danger);color:#fff}
-.plate{display:inline-block;font:700 14px/1.2 var(--ui);padding:3px 8px;background:#111;color:#fff;margin-right:6px}
+.rate button{min-height:48px;min-width:64px;border:3px solid var(--line);background:var(--bg);font-weight:700}
+.plate{display:inline-flex;align-items:center;gap:5px;font:700 14px/1.2 var(--ui);padding:3px 8px;background:#111;color:#fff;margin-right:6px}
+.plate .ico{display:inline-flex}
 .plate.good{background:#00573F}.plate.bad{background:#C8102E}.plate.warn{background:#FFD100;color:#111}
 .dice{font-size:15px;color:var(--fg);background:none}
 .meter{color:var(--fg)}
 .daybar{border-top:3px solid var(--line);background:var(--surface)}
 .tray{border-top:3px solid var(--line);background:var(--surface)}
 .tray .chip{min-height:48px}
-.composer{border-top:3px solid var(--line);background:var(--bg)}
+.composer{border-top:3px solid var(--line);background:var(--bg);flex-wrap:wrap;align-items:center}
+.composer textarea{flex:1 1 100%;min-height:52px}
+.composer .btn.quiet{min-width:56px;font-size:16px;font-weight:700;color:var(--fg);border:3px solid var(--line)}
+.composer .btn.primary{margin-left:auto;min-width:96px}
+.tray .field>span{font:700 14px/1.2 var(--ui);color:var(--fg)}
 .sheet{border-top:3px solid var(--line);background:var(--bg)}
 .backdrop{background:rgba(0,0,0,.6)}
 .toast{border:3px solid var(--line);box-shadow:none;background:var(--bg)}
@@ -199,7 +210,6 @@ nav button[aria-current=page]{color:var(--fg);border-top-color:var(--accent)}
 .pill{border:3px solid var(--line);font-weight:700}
 .kv{border-bottom:3px solid var(--line);padding:10px 0}
 .pd{letter-spacing:0;color:var(--fg)}
-.composer .btn.quiet{padding-inline:3px;min-width:40px;font-size:18px}
 </style>
 </head>
 <body>
@@ -380,6 +390,7 @@ Reply with ONE JSON object and nothing else:
    Small helpers
    ===================================================================== */
 const $ = function(s,r){return (r||document).querySelector(s);};
+function setKids(el){ el.textContent=''; for(let i=1;i<arguments.length;i++) addKids(el, arguments[i]); }
 function h(tag, props){
   const el = document.createElement(tag);
   if(props){
@@ -447,7 +458,7 @@ function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return tr
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
 const DEFAULT_SETTINGS = {worldGrow:true, length:'normal', geminiArchitect:'', worldCheck:true, carry:true, brain:'gemini', geminiKey:'', geminiModel:'gemini-3.1-flash-lite', localUrl:'http://localhost:11434/v1', localModel:'', localKey:'',
-  textSize:'l', theme:'auto', showChanges:true, suggest:true, thoughts:true};
+  textSize:'l', theme:'auto', twostep:false, story:'paper', showChanges:true, suggest:true, thoughts:true};
 function defaultGlobal(){ return {notes:[], titles:[], lessons:[], feedback:[], lean:{}, worldsEnded:0, lastExportAt:0, turnsSinceExport:0, endedSinceExport:0, echoes:[], proposed:[]}; }
 
 let settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(KEYS.settings, {}));
@@ -465,9 +476,13 @@ function logFeedback(kind, text, ctx){
   saveGlobal();
 }
 
+try{ if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ applyLook(); }); }catch(e){}
 function applyLook(){
   const px = TEXT_SIZES[settings.textSize] || 20;
   document.documentElement.style.setProperty('--story-size', px+'px');
+  const th0 = settings.theme==='parchment'?'paper':settings.theme;
+  const dark0 = th0==='dark' || ((['light','paper'].indexOf(th0)<0) && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-read', (settings.story!=='same' && !dark0) ? 'paper' : 'same');
   document.documentElement.setAttribute('data-theme', ['light','dark','paper'].indexOf(settings.theme==='parchment'?'paper':settings.theme)>=0 ? (settings.theme==='parchment'?'paper':settings.theme) : 'auto');
 }
 
@@ -503,8 +518,8 @@ function normalizeWorld(w){
   out.known = asArr(out.known).map(function(x){return norm(x).toLowerCase();}).filter(Boolean);
   if(out.prog && (!Array.isArray(out.prog.levels) || out.prog.levels.length<2)) out.prog = null;
   out.npcs = asArr(out.npcs).map(function(n){ return Object.assign({status:'alive',bond:'',age:null}, n); });
-  ['items','goals','deeds','facts','turns','achievements','clocks','rolls','seed','threads','heritage','untrained','seeds','usedSeeds','beats','nameSeeds','known','projects','nextUp','habits','bg'].forEach(function(k){ out[k]=asArr(out[k]); });
-  ['needs','practice','lean','lastBreak','reputation','skillCore'].forEach(function(k){ if(!out[k]||typeof out[k]!=='object') out[k]={}; });
+  ['items','goals','deeds','facts','turns','achievements','clocks','rolls','seed','threads','heritage','untrained','seeds','usedSeeds','beats','nameSeeds','known','projects','nextUp','habits','bg','chronicle'].forEach(function(k){ out[k]=asArr(out[k]); });
+  ['needs','practice','lean','lastBreak','reputation','skillCore','seedGate','habitCount','leanPrev','sync'].forEach(function(k){ if(!out[k]||typeof out[k]!=='object') out[k]={}; });
   return out;
 }
 function loadWorld(id){ const w=lsGet(KEYS.world(id), null); return w?normalizeWorld(w):null; }
@@ -608,6 +623,22 @@ function resolveCheck(w, check, r){
   const c = scoreCheck(w, traitKey, skillName, diffKey, r);
   c.why = norm(check.why).slice(0,60); c.at = Date.now();
   return c;
+}
+const ICONS = {
+  good:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
+  bad:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
+  warn:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 1.5v13" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M4.5 2.5h9l-2.5 3 2.5 3h-9z" fill="currentColor"/></svg>'
+};
+function plate(kind, word){
+  const el = h('span',{class:'plate '+kind});
+  if(ICONS[kind]){ const i=document.createElement('span'); i.className='ico'; i.innerHTML=ICONS[kind]; el.append(i); }
+  el.append(document.createTextNode(word)); return el;
+}
+const OUTCOME_KIND = {great_success:'good', success:'good', cost:'warn', failure:'bad', disaster:'bad'};
+const OUTCOME_WORD = {great_success:'Great success', success:'Success', cost:'Success at a cost', failure:'Failure', disaster:'Disaster'};
+function checkNode(c){
+  const head = (c.why?cap1(c.why)+' · ':'')+c.difficulty+': '+(c.skill ? c.skill+' ('+c.skillWord+')' : c.trait+' ('+c.traitWord+')')+' ';
+  return h('span',{}, head, plate(OUTCOME_KIND[c.outcome]||'neutral', OUTCOME_WORD[c.outcome]||c.outcome));
 }
 function checkLine(c){
   return (c.why?cap1(c.why)+' · ':'')+c.difficulty+': '+(c.skill ? c.skill+' ('+c.skillWord+')' : c.trait+' ('+c.traitWord+')')+' → '+OUTCOME_LABEL[c.outcome];
@@ -868,7 +899,7 @@ function worldMetrics(w){
     readAsPct:Math.round(100*t.filter(function(x){return asArr(x.readAs).length;}).length/n), phases:ph, longestRunWithoutRelax:best,
     repeatedTurnsPct:Math.round(100*rep/n), thumbsUp:up, thumbsDown:dn, thumbsDownTags:down,
     skills:Object.keys(w.character.skills).length, progression:w.prog?{level:w.prog.levels[w.prog.idx], points:w.prog.pts, need:progNeed(w.prog.idx)}:null,
-    fixes:w.lintCount||{}, openThreads:w.threads.length, seedsUsed:w.usedSeeds.length+'/'+w.seeds.length, designCheck:w.designCheck};
+    fixes:w.lintCount||{}, sync:w.sync||{}, ignoredPartsPct:(function(){ const g=t.reduce(function(a,x){return a+(x.given||0);},0); const k=t.reduce(function(a,x){return a+Math.min(x.given||0,x.answered||0);},0); return g?Math.round(100*(g-k)/g):0; })(), habitsFormed:w.habits.length, chronicleEntries:w.chronicle.length, openThreads:w.threads.length, seedsUsed:w.usedSeeds.length+'/'+w.seeds.length, designCheck:w.designCheck};
 }
 function nameSeeds(n){
   const A=['ka','ren','tor','mi','sa','dun','vel','bro','han','li','ost','pe','zu','mar','fen','ga','ir','yo','bek','no'];
@@ -1246,6 +1277,74 @@ function capabilities(w){
   if(pr && pr.idx<pr.levels.length-1) not_yet.push('anything that needs '+pr.levels[Math.min(pr.levels.length-1,pr.idx+2)]+' or higher');
   return {easily:easily, with_effort:effort, not_yet:not_yet.slice(0,5)};
 }
+function seedText(x){ return typeof x==='object' ? [norm(x&&x.title),norm(x&&x.stakes)].filter(Boolean).join(' \u2014 ') : norm(x); }
+function noteSeed(w, x){
+  const t = seedText(x); if(!t) return '';
+  if(x && typeof x==='object'){ const wn = norm(x.when).toLowerCase(); const mn = Math.max(0, Math.round(num(x.min_level))||0); w.seedGate = w.seedGate||{}; if(['early','mid','late'].indexOf(wn)>=0 || mn) w.seedGate[t] = {when:wn, min:mn}; }
+  return t;
+}
+function seedOK(w, s){
+  const g = (w.seedGate||{})[s]; if(!g) return true;
+  const n = w.turns.length;
+  if(g.min && w.prog && g.min > w.prog.idx+1) return false;
+  if(g.when==='mid' && n<8) return false;
+  if(g.when==='late' && n<25) return false;
+  return true;
+}
+/* habits: repeated actions become habits; counts fade so he can change */
+const HSTOP = {with:1,that:1,this:1,then:1,from:1,into:1,have:1,what:1,they:1,them:1,about:1,some:1,more:1,carefully:1,quickly:1,slowly:1,again:1};
+function habitKey(a){ return String(a||'').toLowerCase().replace(/[^a-z ]+/g,' ').split(/\s+/).filter(function(x){return x.length>3 && !HSTOP[x];}).slice(0,2).join(' '); }
+function trackHabits(w, parts){
+  w.habitCount = w.habitCount||{};
+  parts.forEach(function(a){
+    const k = habitKey(a); if(!k) return;
+    w.habitCount[k] = (w.habitCount[k]||0)+1;
+    if(w.habitCount[k]>=3 && !w.habits.some(function(h0){ return h0.toLowerCase().indexOf(k)>=0; })){
+      w.habits.push('often: '+norm(a).slice(0,60)); if(w.habits.length>8) w.habits.shift();
+      w.chronicle.push({n:w.turns.length, day:Math.round((w.elapsedDays||0)*10)/10, text:'A habit formed: '+norm(a).slice(0,60)});
+    }
+  });
+}
+function decayNature(w){
+  const n = w.turns.length; if(!n || n%10) return;
+  Object.keys(w.habitCount||{}).forEach(function(k){ w.habitCount[k] = Math.floor(w.habitCount[k]*0.7); if(w.habitCount[k]<1) delete w.habitCount[k]; });
+  const prev = w.leanPrev||{};
+  Object.keys(w.lean).forEach(function(k){ if(prev[k]===w.lean[k] && Math.abs(w.lean[k])>=2) w.lean[k] += w.lean[k]>0?-1:1; });
+  w.leanPrev = Object.assign({}, w.lean);
+}
+/* sync check: code compares the story with the records, fixes what is certain, counts the rest */
+function knownNameSet(w){
+  const set = {}; const add = function(x){ String(x||'').toLowerCase().split(/[^a-z]+/).forEach(function(p){ if(p.length>2) set[p]=1; }); };
+  add(w.character.name); w.npcs.forEach(function(n){ add(n.name); });
+  ['regions','factions','figures','places'].forEach(function(k){ asArr(w.bible&&w.bible[k]).forEach(function(x){ add(x&&x.name); }); });
+  return set;
+}
+function syncCheck(w, text){
+  w.sync = w.sync||{}; const out = [];
+  const known = knownNameSet(w);
+  const speakers = {}; let m; const re = /\b([A-Z][a-z]{2,})\s+(said|asked|replied|whispered|shouted|muttered|answered|laughed|sighed)\b/g;
+  while((m = re.exec(text))){ const nm=m[1]; if(!known[nm.toLowerCase()] && !/^(He|She|They|The|Then|Now|And|But|Old|Young)$/.test(nm)) speakers[nm]=1; }
+  Object.keys(speakers).slice(0,2).forEach(function(nm){
+    w.npcs.push({name:nm,goal:'',attitude:'',bond:'',memory:'spoke in the story',age:null,status:'alive'});
+    w.sync.peopleAdded = (w.sync.peopleAdded||0)+1; out.push('Recorded a new person who spoke: '+nm);
+  });
+  w.npcs.forEach(function(n){
+    if(n.status!=='alive' || !n.name) return;
+    const first = String(n.name).split(/\s+/)[0].replace(/[^A-Za-z]/g,''); if(first.length<3) return;
+    if(new RegExp('\\b'+first+'\\b[^.!?]{0,40}\\b(died|is dead|was killed|was slain|lay dead)\\b').test(text)){
+      n.status = 'dead'; w.sync.deathsFixed = (w.sync.deathsFixed||0)+1; out.push(n.name+' died in the story; recorded.');
+    }
+  });
+  if(/\b(bleeding|broken (arm|leg|rib|bone)|badly wounded|deep wound|gash)\b/i.test(text) && !w.character.condition.length){ w.sync.woundNoRecord = (w.sync.woundNoRecord||0)+1; out.push('Story shows a wound but none is recorded.'); }
+  return out;
+}
+function chronicleAdd(w, t, text){
+  w.chronicle.push({n:t.n, day:Math.round((w.elapsedDays||0)*10)/10, text:norm(text).slice(0,200)});
+  if(w.chronicle.length>600) w.chronicle = w.chronicle.slice(-600);
+  if((t.n+1)%10===0){
+    w.chronicle.push({n:t.n, day:Math.round((w.elapsedDays||0)*10)/10, snapshot:{condition:w.character.condition.map(function(x){return x.text;}).slice(0,6), skills:Object.keys(w.character.skills||{}).length, items:w.items.length, people:w.npcs.filter(function(n){return n.status==='alive';}).length, level:w.prog?w.prog.levels[w.prog.idx]:null, nature:leanWords(w.lean), habits:w.habits.slice(0,6)}});
+  }
+}
 function skillOffer(w){
   const n = w.turns.length;
   if(w.untrained.length<3 || n-w.lastNewSkill<3) return '';
@@ -1265,6 +1364,7 @@ function turnPrompt(w, action, rolls, evt, corr, x){
     + '\n\nDICE FOR THIS TURN (one per part, rolled by the app before you saw the action; look up, do not calculate):\n'+rollTable(w, rolls)
     + (evt ? '\n\nWORLD EVENT THIS TURN (a suggestion; adapt it so it makes sense in this place. In remote or isolated places turn visitors into weather, animals, finds or traces): '+evt : '')
     + skillOffer(w)
+    + (x.agenda ? '\n\nAPP AGENDA (picked by the app from his needs, habits and goals; follow it where the player gave no order, in his own way): '+x.agenda : '')
     + '\n\nPACING PHASE: '+PHASE_TEXT[w.phase||'build']
     + (twistOk ? '' : '\n\nNO TWIST THIS TURN: a twist happened recently. No sudden reveal, betrayal, ambush or surprise arrival. Let earlier consequences play out.')
     + (x.seed ? '\n\nSCENE SEED (use it now if it fits, in your own way; skip it if it clashes with what the player is doing): '+x.seed : '')
@@ -1281,7 +1381,9 @@ function turnPrompt(w, action, rolls, evt, corr, x){
     + (x.fix ? '\n\n'+x.fix : '')
     + (x.focus ? '\n\nTHE PLAYER TAPPED THESE (the actions concern them; if the player wrote no actions, the character deals with them in his own way): '+x.focus : '')
     + '\n\nPLAYER ACTION (whole message):\n'+action;
-  if(corr){
+  if(corr && x.pre){
+    p += '\n\nCHECKS ALREADY RESOLVED BY THE APP: '+(corr.length?corr.map(function(c){return 'part '+(c.part+1)+' = '+c.outcome+' ('+(c.skill||c.trait)+', '+c.why+')';}).join('; '):'none')+'. Write the story so each of those parts ends with exactly that outcome. For those parts put a check object in the part (same skill and difficulty, claimed_outcome as given, a one-sentence "result"). All other parts have no check.';
+  } else if(corr){
     p += '\n\nCORRECTION: the app resolved your checks with the dice and the true outcomes are: '+corr.map(function(c){return 'part '+(c.part+1)+' = '+c.outcome;}).join(', ')
       + '. Rewrite the whole JSON reply with the same parts and the same checks (same skill, difficulty, why), those claimed_outcome values, a "result" sentence for each that matches its outcome, and narration that matches them.';
   }
@@ -1332,7 +1434,7 @@ function applyUpdate(w, u, ctx){
     if(u.bible && typeof u.bible==='object') mergeBible(w, u.bible, true);
     const pg = u.progression;
     w.prog = (pg && typeof pg==='object' && asArr(pg.levels).length>=2) ? {name:norm(pg.name).slice(0,40)||'Progress', levels:asArr(pg.levels).map(norm).filter(Boolean).slice(0,24), idx:0, pts:0, fedBy:asArr(pg.fed_by).map(function(x){return norm(x).toLowerCase();}).filter(Boolean).slice(0,10), gates:asArr(pg.gate_levels).map(function(x){return norm(x).toLowerCase();}).filter(Boolean)} : null;
-    w.seeds = asArr(u.seeds).map(function(x){ return typeof x==='object' ? [norm(x&&x.title),norm(x&&x.stakes)].filter(Boolean).join(' — ') : norm(x); }).filter(Boolean).slice(0,16); w.usedSeeds = [];
+    w.seedGate = {}; w.seeds = asArr(u.seeds).map(function(x){ return noteSeed(w,x); }).filter(Boolean).slice(0,16); w.usedSeeds = [];
     w.beats = asArr(u.beats).map(function(b){ return {stage:norm(b&&b.stage).slice(0,20), text:norm(b&&b.text).slice(0,200), if_player_diverges:norm(b&&b.if_player_diverges).slice(0,160)}; }).filter(function(b){return b.text;}).slice(0,6);
     w.habits = asArr(u.character && u.character.habits).map(norm).filter(Boolean).slice(0,4);
     w.known = asArr(u.known_at_start).map(function(x){return norm(x).toLowerCase();}).filter(Boolean);
@@ -1591,9 +1693,9 @@ function viewWorlds(){
   const needsKey = settings.brain==='gemini' && !settings.geminiKey;
   const needsBackup = G.turnsSinceExport>=50 || G.endedSinceExport>=2;
   return h('div',{class:'wrap'},
-    h('div',{class:'row between'},
+    h('div',{class:'homeband row between'},
       h('div',{}, h('h1',{class:'mark'}, 'Atlas'), h('div',{class:'sub',text:'Infinite novel simulation'})),
-      h('button',{class:'btn primary',on:{click:function(){UI.creating=true;render();}}},'New world')),
+      h('button',{class:'btn',on:{click:function(){UI.creating=true;render();}}},'New world')),
     !storageOK ? h('div',{class:'banner'}, h('b',{text:'Saving is not working in this browser.'}), h('span',{class:'small',text:'Private browsing or full storage can cause this. Export your world from the menu before you leave.'})) : null,
     needsKey ? h('div',{class:'banner'}, h('b',{text:'One step before you can play'}), h('span',{class:'small',text:'Add your Gemini key in Settings. It stays on this device.'}),
       h('div',{class:'row'}, h('button',{class:'btn',on:{click:function(){UI.tab='settings';render();}}},'Open Settings'))) : null,
@@ -1746,6 +1848,14 @@ function viewSettings(){
     const b = h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String((settings.theme==='parchment'?'paper':settings.theme)===o[0]),on:{click:function(){settings.theme=o[0];saveSettings();applyLook();themeBtns.forEach(function(x,i){x.setAttribute('aria-pressed',String(themeOpts[i][0]===o[0]));});}}}, o[1]);
     return b;
   });
+  const storyBtns = [['paper','Paper (easier to read)'],['same','Same as the app']].map(function(o){
+    const b = h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String((settings.story||'paper')===o[0]),on:{click:function(){settings.story=o[0];saveSettings();applyLook();storyBtns.forEach(function(x,i){x.setAttribute('aria-pressed',String(['paper','same'][i]===o[0]));});}}}, o[1]);
+    return b;
+  });
+  const turnBtns = [[false,'Classic (1 AI call)'],[true,'Two-step (experimental)']].map(function(o){
+    const b = h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String(!!settings.twostep===o[0]),on:{click:function(){settings.twostep=o[0];saveSettings();turnBtns.forEach(function(x,i){x.setAttribute('aria-pressed',String((i===1)===o[0]));});}}}, o[1]);
+    return b;
+  });
   const lenBtns = [['short','Short'],['normal','Normal'],['long','Long (novel)']].map(function(o){
     const b = h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String(settings.length===o[0]),on:{click:function(){settings.length=o[0];saveSettings();lenBtns.forEach(function(x,i){x.setAttribute('aria-pressed',String(['short','normal','long'][i]===settings.length));});}}},o[1]);
     return b;
@@ -1800,6 +1910,8 @@ function viewSettings(){
     h('div',{class:'field'}, h('h2',{text:'Reading'}),
       h('label',{text:'Story text size'}), h('div',{class:'seg',role:'radiogroup'},sizeBtns),
       h('label',{text:'Theme'}), h('div',{class:'seg',role:'radiogroup'},themeBtns),
+      h('label',{text:'Turn style'}), h('p',{class:'muted small',text:'Two-step asks the AI which actions need dice first, then writes the story to the dice result. It uses about one more AI call per turn. Switch back if you see "busy" errors.'}), h('div',{class:'seg',role:'radiogroup'},turnBtns),
+      h('label',{text:'Story page'}), h('div',{class:'seg',role:'radiogroup'},storyBtns),
       h('label',{text:'Story length per turn'}), h('div',{class:'seg',role:'radiogroup'},lenBtns),
       h('label',{text:'In the story'}),
       h('div',{class:'chips'}, toggleChip('Show what changed','showChanges'), toggleChip('Suggested actions','suggest'), toggleChip('Inner thoughts','thoughts'))),
@@ -2017,7 +2129,7 @@ function setBusy(b){
 }
 function dicePill(w, c){
   const more = h('span',{class:'more',hidden:true,text:'d100 rolled: '+c.r+' ('+checkBreakdown(c)+'). Rolled on your device before the AI replied.'+(w.diffRevealed?' Total '+c.total+' against '+c.target+'.':'')});
-  const btn = h('button',{class:'dice','aria-expanded':'false',on:{click:function(){ more.hidden=!more.hidden; btn.setAttribute('aria-expanded',String(!more.hidden)); }}}, checkLine(c), c.result?h('span',{class:'res',text:c.result}):null, more);
+  const btn = h('button',{class:'dice','aria-expanded':'false',on:{click:function(){ more.hidden=!more.hidden; btn.setAttribute('aria-expanded',String(!more.hidden)); }}}, checkNode(c), c.result?h('span',{class:'res',text:c.result}):null, more);
   return btn;
 }
 function turnNode(w, t, isLast){
@@ -2030,7 +2142,7 @@ function turnNode(w, t, isLast){
     kids.push(h('p',{class:'you'+(tk?' tap':''),text:t.action+(tk?'  ▾':''),on:tk?{click:function(){ took.hidden=!took.hidden; }}:{}}));
     if(took) kids.push(took);
   }
-  if(t.grade) kids.push(h('p',{class:'grade '+t.grade,text:t.grade==='good'?'\u2713 The routine went well':t.grade==='bad'?'\u2717 The routine went badly':'\u2013 The routine went so-so'}));
+  if(t.grade) kids.push(h('p',{class:'grade'}, t.grade==='good'?plate('good','The routine went well'):t.grade==='bad'?plate('bad','The routine went badly'):plate('neutral','The routine went so-so')));
   if(t.n===0 && w.worldIntro) kids.push(h('details',{open:true}, h('summary',{text:'About this world'}), h('div',{class:'body story'}, paras(w.worldIntro))));
   if(t.parts && t.parts.length){
     t.parts.forEach(function(p,i){
@@ -2048,14 +2160,14 @@ function turnNode(w, t, isLast){
   if(settings.thoughts && norm(t.thoughts)) kids.push(h('p',{class:'thoughts',text:t.thoughts}));
   if(settings.showChanges && asArr(t.changes).length) kids.push(h('div',{class:'changes'}, t.changes.map(function(x){return h('span',{class:'pill',text:x});})));
   if(t.n>0 || t.routine) kids.push(rateRow(w,t));
-  if(asArr(t.nextUp).length && isLast && !w.ended && t.paused) kids.push(h('div',{class:'nextup'}, h('p',{text:'Paused: '+t.paused+'. Waiting: '+t.nextUp.join(' · ')}), h('button',{class:'btn',type:'button',on:{click:function(){ continueQueue(); }}},'Continue')));
+  if(asArr(t.nextUp).length && isLast && !w.ended && t.paused) kids.push(h('div',{class:'nextup'}, h('p',{}, plate('warn','Paused'), ' '+t.paused+'. Waiting: '+t.nextUp.join(' · ')), h('button',{class:'btn',type:'button',on:{click:function(){ continueQueue(); }}},'Continue')));
   return h('div',{class:'turn'},kids);
 }
 const DOWN_TAGS = ['Ignored what I did','Wrong dice result','Repetitive','Too much danger','Boring','Contradiction','Cliché names or ideas'];
 function rateRow(w, t){
   const box = h('div',{class:'rate'});
   const draw = function(){
-    box.replaceChildren();
+    box.textContent="";
     const set = function(v, tag){ t.rating = v?{v:v,tag:tag||''}:null; saveWorld(w); draw(); };
     box.append(
       h('button',{type:'button','aria-label':'Good turn','aria-pressed':String(!!t.rating&&t.rating.v>0),on:{click:function(){ set(t.rating&&t.rating.v>0?0:1); }}},'Good'),
@@ -2075,7 +2187,7 @@ function updateStrip(){
   if(!P || !P.strip) return;
   const L = warnings(P.w);
   P.strip.hidden = !L.length;
-  P.strip.textContent = L.length ? 'Warning: '+L.join(' · ') : '';
+  setKids(P.strip, L.length ? [plate('warn','Warning'), ' '+L.join(' · ')] : null);
 }
 function insertText(t){
   const el = P.input, a = el.selectionStart==null?el.value.length:el.selectionStart, b = el.selectionEnd==null?a:el.selectionEnd;
@@ -2100,7 +2212,7 @@ function fillTray(){
   const w=P.w; if(!P.picked) P.picked = [];
   const groups = interactables(w);
   const draw = function(){
-    P.tray.replaceChildren(
+    setKids(P.tray,
       h('div',{class:'row between'}, h('b',{class:'small',text:'Tap what you want to deal with'}), h('button',{class:'btn quiet',type:'button','aria-label':'Close',on:{click:closeTray}},'Close')),
       h('p',{class:'small muted',text:'Write your wish in the main box, or leave it empty and he handles them in his own way.'}),
       groups.length ? groups.map(function(g){ return h('div',{class:'field'}, h('span',{class:'small muted',text:g[0]}), h('div',{class:'chips'}, g[1].map(function(n){
@@ -2251,6 +2363,13 @@ async function submit(){
   P.picked = []; updateTrayBtn(); closeTray();
   runTurn(txt || '(He decides how to deal with '+focus+', by his own nature and habits.)', {focus:focus});
 }
+/* Two-step turn (experimental, Settings): step 1 decides which actions need a dice check, code rolls and fixes the outcomes, step 2 writes the story to those outcomes */
+const INTERPRET_RULES = 'You are the rules referee of an interactive novel. You do NOT write story. You read the player\'s actions and decide which ones need a dice check. A check is only for an action that is risky, contested or truly uncertain AND meaningful. Everyday actions (walk, eat, talk casually, rest, look around) need none. At most 2 checks in total. For each check pick: "trait" (Body, Mind, Will, Charm or Fortune), "skill" (one of the hero\'s skills or empty), "difficulty" (Easy, Fair, Hard or Brutal, judged by the world and the hero\'s level), "why" (a few words). The player\'s actions are binding: never skip or change one. Reply with ONE JSON object: {"parts":[{"i":number,"check":null or {"trait","skill","difficulty","why"}}]}';
+async function interpretTurn(w, parts){
+  const info = {hero:w.character.name, traits:w.character.traits, skills:Object.keys(w.character.skills||{}), setting:norm(w.premise).slice(0,300), where:w.when, condition:overallCondition(w).word, world_difficulty_note:'Be fair; do not over-hard.'};
+  const r = await askJSON(INTERPRET_RULES, 'HERO AND WORLD:\n'+JSON.stringify(info)+'\n\nPLAYER ACTIONS:\n'+parts.map(function(a,i){return i+': '+a;}).join('\n')+'\n\nReply with the JSON object only.', 'turn');
+  return asArr(r.parts).filter(function(o){ return o && typeof o==='object'; });
+}
 async function runTurn(action, opts){
   const w=P.w; opts = opts||{};
   const free = DECIDE_RE.test(action);
@@ -2266,11 +2385,11 @@ async function runTurn(action, opts){
   if(P.evt===undefined) P.evt = pickEvent(w);
   if(P.x===undefined){
     const n = w.turns.length; let seed = '';
-    const free0 = w.seeds.filter(function(x){return w.usedSeeds.indexOf(x)<0;});
+    const free0 = w.seeds.filter(function(x){return w.usedSeeds.indexOf(x)<0 && seedOK(w,x);});
     if(w.phase==='build' && free0.length && n-(w.lastSeedTurn||-9)>=4) seed = free0[rollInt(free0.length)-1];
     P.x = {seed:seed, tick:(n>0 && n%8===0 && w.bible.factions.length>0), repeats:repeatedPhrases(w), names:nameSeeds(3)};
   }
-  const rolls = P.rolls, evt = P.evt, X = Object.assign({}, P.x, {parts:parts, free:free, span:opts.span||0, focus:opts.focus||''});
+  const rolls = P.rolls, evt = P.evt, X = Object.assign({}, P.x, {parts:parts, free:free, span:opts.span||0, focus:opts.focus||'', agenda:(free || /\b(practi[cs]e|train|plan|prepare|study|improve|work on)\b/i.test(action)) ? planAgenda(w).replace(/^\.\s*Agenda[^:]*:\s*/,'') : ''});
   const you = h('div',{class:'turn'}, h('p',{class:'you',text:action}));
   P.log.append(you); P.input.value=''; P.input.style.height='auto';
   setBusy(true);
@@ -2278,7 +2397,16 @@ async function runTurn(action, opts){
     const sys = buildSystem();
     const before = snap(w);
     const partsOf = function(r){ return asArr(r.parts).filter(function(o){ return o && typeof o==='object' && norm(o.narration); }); };
-    let reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,null,X));
+    let pre = null;
+    if(settings.twostep && !free){
+      try{
+        const ip = await interpretTurn(w, parts);
+        const cand = ip.filter(function(o){ const d=o.check; return d && typeof d==='object' && (norm(d.skill)||norm(d.trait)) && typeof o.i==='number' && o.i>=0 && o.i<parts.length; }).slice(0,2);
+        pre = cand.map(function(o){ const c = resolveCheck(w, o.check, rolls[o.i]!=null?rolls[o.i]:rollInt(100)); c.part = o.i; c.purpose = ''; c.result = ''; return c; });
+        X.pre = true;
+      }catch(e){ logFeedback('auto','Two-step turn: the first step failed ('+(e&&e.message||'error')+'). Used the classic turn.',{action:action}); pre = null; X.pre = false; }
+    }
+    let reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,pre,X));
     let ps = partsOf(reply);
     if(!free && ps.length && ps.length < parts.length){
       logFeedback('auto','Missed actions: the player gave '+parts.length+' parts but the AI wrote '+ps.length+'. The turn was rewritten.',{action:action});
@@ -2301,6 +2429,12 @@ async function runTurn(action, opts){
       X.fix = 'YOUR LAST REPLY HAD NO SPOKEN WORDS. When people are present, put what they say in quotation marks, in their own voice, and keep the hero\'s inner thoughts in the thoughts field. Rewrite with every other detail the same.';
       reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,null,X)); ps = partsOf(reply);
     }
+    if(!X.thk && ps.length && /\b(i am (so |truly |incredibly )?(strong|powerful|brilliant|great|amazing|talented|a genius)|how (strong|clever|brilliant|talented) i|my (brilliant|genius|incredible) (mind|plan))\b/i.test(norm(reply.thoughts))){
+      X.thk = true; w.lintCount.thoughts = (w.lintCount.thoughts||0)+1;
+      logFeedback('auto','Thoughts lint: the hero\'s thoughts praised himself. The turn was rewritten.',{action:action});
+      X.fix = 'YOUR LAST REPLY HAD SELF-PRAISE IN THE THOUGHTS. Thoughts are his honest inner voice: doubts, plans, worries, plain observations. No flattery of himself. Rewrite with every other detail the same.';
+      reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,null,X)); ps = partsOf(reply);
+    }
     if(!ps.length && !norm(reply.narration)) throw new AppErr('The AI reply had no story text. Tap Retry.');
     const legacy = !ps.length;
     if(legacy){ ps = [{action:action, narration:norm(reply.narration), check:(reply.check||asArr(reply.checks)[0]||null)}]; }
@@ -2318,14 +2452,16 @@ async function runTurn(action, opts){
     }
     /* dice: one roll per part */
     const checks = [], defs = [];
-    ps.forEach(function(o,i){
+    if(X.pre && pre){
+      pre.forEach(function(c){ if(c.part<ps.length){ const d=ps[c.part].check; c.result = d && typeof d==='object' ? norm(d.result).slice(0,180) : ''; checks.push(c); defs.push({claimed_outcome:c.outcome}); } });
+    } else ps.forEach(function(o,i){
       const d = o.check && typeof o.check==='object' ? o.check : null;
       if(!d || (!norm(d.skill) && !norm(d.trait))) return;
       const c = resolveCheck(w, d, rolls[i]!=null?rolls[i]:rollInt(100));
       c.result = norm(d.result).slice(0,180); c.purpose = norm(d.purpose).toLowerCase(); c.part = i;
       checks.push(c); defs.push(d);
     });
-    const mism = checks.some(function(c,i){ return normOutcome(defs[i].claimed_outcome)!==c.outcome; });
+    const mism = !X.pre && checks.some(function(c,i){ return normOutcome(defs[i].claimed_outcome)!==c.outcome; });
     if(checks.length && mism && !legacy){
       logFeedback('auto','Dice mismatch: the AI claimed '+checks.map(function(c,i){return '"'+normOutcome(defs[i].claimed_outcome)+'"';}).join(', ')+' but the dice gave '+checks.map(function(c){return '"'+c.outcome+'"';}).join(', ')+'. The story was rewritten.',{action:action});
       const again = await askJSON(sys, turnPrompt(w,action,rolls,evt,checks,X));
@@ -2364,8 +2500,14 @@ async function runTurn(action, opts){
     out.progMsgs.forEach(function(m){ changes.unshift(m); });
     out.projMsgs.concat(fade).forEach(function(m){ changes.push(m); });
     const tparts = ps.map(function(o,i){ const ci = checks.findIndex(function(c){return c.part===i;}); return {action:norm(o.action||parts[i]||action).slice(0,160), narration:norm(o.narration), ci:ci}; });
-    const t = {n:w.turns.length, action:action, beat:norm(reply.beat).slice(0,120), narration:tparts.map(function(o){return o.narration;}).join('\n\n'), parts:legacy?null:tparts, thoughts:norm(reply.thoughts), options:[], checks:checks, changes:changes.slice(0,12), event:evt||'', readAs:tparts.map(function(o){return o.action;}), tookIt:norm(reply.mc_took_it).slice(0,200), nextUp:w.nextUp.slice(), phase:phaseNow, tension:w.tension, at:Date.now()};
+    const storyText = tparts.map(function(o){return o.narration;}).join('\n\n');
+    const syncNotes = syncCheck(w, storyText);
+    syncNotes.forEach(function(s){ changes.push(s); });
+    if(!free) trackHabits(w, parts); else trackHabits(w, [norm(reply.beat)||'']);
+    const t = {n:w.turns.length, action:action, given:free?0:parts.length, answered:legacy?1:ps.length, beat:norm(reply.beat).slice(0,120), narration:storyText, parts:legacy?null:tparts, thoughts:norm(reply.thoughts), options:[], checks:checks, changes:changes.slice(0,12), event:evt||'', readAs:tparts.map(function(o){return o.action;}), tookIt:norm(reply.mc_took_it).slice(0,200), nextUp:w.nextUp.slice(), phase:phaseNow, tension:w.tension, at:Date.now()};
     w.turns.push(t); w.sinceSummary = (w.sinceSummary||0)+1;
+    chronicleAdd(w, t, norm(reply.beat)||storyText.slice(0,140));
+    decayNature(w);
     if(norm(reply.summary)) w.sinceSummary = 0;
     G.turnsSinceExport++; saveGlobal();
     if(!saveWorld(w)) toast('Could not save','Browser storage is full or blocked. Export your world now.');
@@ -2421,7 +2563,7 @@ function showEnd(){
   P.log.append(box); setComposerState(); toBottom();
 }
 function fillReport(box){
-  const w=P.w; box.replaceChildren(
+  const w=P.w; setKids(box,
     h('b',{text:'World report'}),
     h('p',{class:'muted small',text:'Ended: '+(w.ended?w.ended.how:'')+'. World difficulty: '+w.difficulty+(w.diffChosen?' (you chose it).':' (decided by the dice).')}),
     w.report.overall.split(/\n+/).map(function(p){return h('p',{text:p});}),
@@ -2432,7 +2574,7 @@ function fillReport(box){
 }
 async function makeReport(box){
   const w=P.w;
-  box.replaceChildren(h('p',{class:'thinking',text:'Writing the report…'}));
+  setKids(box,h('p',{class:'thinking',text:'Writing the report…'}));
   const tally = {}; w.turns.forEach(function(t){ checksOf(t).forEach(function(c){ tally[c.outcome]=(tally[c.outcome]||0)+1; }); });
   const user = 'FINISHED WORLD STATE:\n'+JSON.stringify(stateForAI(w))
     + '\n\nSTORY SO FAR:\n'+(w.summary||'(none)')
@@ -2458,7 +2600,7 @@ async function makeReport(box){
     G.worldsEnded++; G.endedSinceExport++; saveGlobal(); saveWorld(w);
     fillReport(box); toBottom();
   }catch(e){
-    box.replaceChildren(h('p',{text:e instanceof AppErr?e.message:'The report failed.'}),
+    setKids(box,h('p',{text:e instanceof AppErr?e.message:'The report failed.'}),
       h('button',{class:'btn',on:{click:function(){ makeReport(box); }}},'Retry'));
   }
 }
@@ -2500,7 +2642,7 @@ function showStatus(){
         w.prog ? h('div',{}, h('p',{},h('b',{text:''+w.prog.name+': '}), w.prog.levels[w.prog.idx], h('span',{class:'muted',text:' · '+progWord(w.prog)})),
           w.prog.idx<w.prog.levels.length-1 ? h('div',{class:'kv'}, h('span',{text:'Toward '+w.prog.levels[w.prog.idx+1]}), h('span',{class:'meter',text:dots(Math.min(10,Math.round(10*w.prog.pts/progNeed(w.prog.idx))),10),'aria-label':w.prog.pts+' of '+progNeed(w.prog.idx)+' points'})) : null,
           w.prog.idx<w.prog.levels.length-1 ? h('p',{class:'muted small',text:progGate(w.prog,w.prog.idx+1)?'The next step is a breakthrough: it needs the points and a risky attempt that succeeds.':'Reaching the points advances you by itself.'}) : null) : null,
-        h('div',{}, h('b',{text:'Condition: '}), h('span',{style:oc.word==='Poor'||oc.word==='Critical'?'color:var(--danger)':'',text:oc.word}), oc.reason?h('span',{class:'muted',text:' — '+oc.reason}):null, oc.penalty?h('p',{class:'muted small',text:'Counts '+oc.penalty+' on every roll.'}):null),
+        h('div',{}, h('b',{text:'Condition: '}), plate(oc.word==='Poor'||oc.word==='Critical'?'bad':oc.word==='Fair'?'warn':oc.word==='Peak'||oc.word==='Good'?'good':'neutral', oc.word), oc.reason?h('span',{class:'muted',text:' — '+oc.reason}):null, oc.penalty?h('p',{class:'muted small',text:'Counts '+oc.penalty+' on every roll.'}):null),
         (warn.length||(yl!==null&&c.lifespan&&yl<=c.lifespan*0.15)) ? h('p',{style:'color:var(--danger)',text:''+warn.concat(yl!==null&&c.lifespan&&yl<=c.lifespan*0.15?['old age is close']:[]).join(' · ')}) : null,
         h('div',{}, h('b',{text:'Skills'}), rows),
         lean.length ? h('div',{}, h('b',{text:'Nature: '}), lean.map(cap1).join(', '), w.habits.length?h('p',{class:'muted small',text:'Habits: '+w.habits.join('; ')}):null) : null,
@@ -2532,6 +2674,7 @@ function showStatus(){
         sec('Deeds', w.deeds.length?ul(w.deeds.slice(-15).reverse()):null, false),
         sec('Achievements', w.achievements.length?ul(w.achievements.map(function(a){return a.name+(a.what?': '+a.what:'');})):null, false),
         sec('Journal', rows.length?rows:null, false),
+        sec('History of this world', w.chronicle.filter(function(e){return e.text;}).length ? w.chronicle.filter(function(e){return e.text;}).slice(-30).reverse().map(function(e){ return h('div',{class:'kv'},h('span',{text:'Turn '+(e.n+1)+', day '+e.day}),h('span',{text:e.text})); }) : null, false),
         sec('The world shifted', w.bg.length?ul(w.bg.slice(-10).reverse().map(function(x){return 'Turn '+x.turn+': '+x.note;})):null, false)
       ];
     }
@@ -2562,7 +2705,7 @@ async function growWorld(w){
     ['laws','regions','factions','figures','places'].forEach(function(k){ cap[k] = asArr(add[k]).slice(0,left); left -= cap[k].length; if(left<0) left=0; });
     mergeBible(w, cap, false);
     const after = ['regions','factions','figures','places'].reduce(function(a,k){return a+asArr(w.bible[k]).length;},0)+w.bible.laws.length;
-    asArr(r.seeds).slice(0,3).forEach(function(x){ const t = typeof x==='object' ? [norm(x&&x.title),norm(x&&x.stakes)].filter(Boolean).join(' — ') : norm(x); if(t && w.seeds.indexOf(t)<0) w.seeds.push(t); });
+    asArr(r.seeds).slice(0,3).forEach(function(x){ const t = noteSeed(w,x); if(t && w.seeds.indexOf(t)<0) w.seeds.push(t); });
     w.seeds = w.seeds.slice(-24);
     asArr(r.threads).slice(0,2).map(norm).filter(Boolean).forEach(function(t){ if(w.threads.length<8 && w.threads.indexOf(t)<0) w.threads.push(t); });
     const made = after-before;
@@ -2574,11 +2717,14 @@ function planAgenda(w){
   const c = w.character, picks = [];
   const sev = overallCondition(w);
   if(sev && (sev.word==='Poor'||sev.word==='Critical')) picks.push('rest and recover first, his condition is '+sev.word.toLowerCase());
+  const urgent = Object.keys(w.needs||{}).filter(function(k){ const nd=w.needs[k]; return nd && nd.acc>=nd.days*0.75; });
+  if(urgent.length) picks.unshift('see to his need first: '+urgent[0]);
   const open = w.projects.filter(function(x){return x.at<x.stages;});
   if(open.length) picks.push('push on the project "'+open[0].name+'"');
   const sk = Object.keys(c.skills||{}).map(function(k){ return {k:k, p:(w.practice&&w.practice[k])||0}; }).sort(function(a,b){return a.p-b.p;});
   if(sk.length) picks.push('keep up his weakest practiced skill: '+sk[0].k);
   if(w.prog && w.prog.levels) picks.push('work toward the next step of "'+w.prog.name+'"');
+  if(w.habits.length) picks.push('keep to his habit: '+w.habits[Math.floor(Math.random()*w.habits.length)]);
   if(w.goal) picks.push('serve his own goal: '+norm(w.goal).slice(0,80));
   if(!picks.length) return '';
   const first = picks.slice(0,3);
@@ -2620,6 +2766,8 @@ async function runRoutine(text, days){
     out.projMsgs.forEach(function(m){ changes.push(m); });
     const t = {n:w.turns.length, action:action, routine:true, beat:norm(reply.beat).slice(0,120), narration:norm(reply.narration), thoughts:norm(reply.thoughts), options:cleanOptions(reply.options), checks:[], changes:changes.slice(0,12), event:'', readAs:[], grade:(['good','mixed','bad'].indexOf(norm(reply.grade).toLowerCase())>=0?norm(reply.grade).toLowerCase():'mixed'), phase:phaseNow, tension:w.tension, interrupted:it||0, at:Date.now()};
     w.turns.push(t); w.sinceSummary = (w.sinceSummary||0)+1;
+    chronicleAdd(w, t, 'Skipped time: '+(norm(reply.beat)||norm(reply.narration).slice(0,120)));
+    decayNature(w);
     if(norm(reply.summary)) w.sinceSummary = 0;
     saveWorld(w); P.when.textContent = whenLine(w); updateStrip();
     setBusy(false); dropOldOptions(); growWorld(w);
@@ -2705,6 +2853,7 @@ function chatSummary(w){
    ===================================================================== */
 applyLook();
 render();
+if(/[?&]test\b/.test(location.search)) window.__atlas = {get settings(){return settings;}, get P(){return P;}, worldMetrics:worldMetrics};
 })();
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
