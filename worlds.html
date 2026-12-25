@@ -1694,7 +1694,7 @@ function viewWorlds(){
   const needsBackup = G.turnsSinceExport>=50 || G.endedSinceExport>=2;
   return h('div',{class:'wrap'},
     h('div',{class:'homeband row between'},
-      h('div',{}, h('h1',{class:'mark'}, 'Atlas'), h('div',{class:'sub',text:'Infinite novel simulation'})),
+      h('div',{}, h('h1',{class:'mark'}, 'Atlas')),
       h('button',{class:'btn',on:{click:function(){UI.creating=true;render();}}},'New world')),
     !storageOK ? h('div',{class:'banner'}, h('b',{text:'Saving is not working in this browser.'}), h('span',{class:'small',text:'Private browsing or full storage can cause this. Export your world from the menu before you leave.'})) : null,
     needsKey ? h('div',{class:'banner'}, h('b',{text:'One step before you can play'}), h('span',{class:'small',text:'Add your Gemini key in Settings. It stays on this device.'}),
@@ -1947,7 +1947,7 @@ function viewSettings(){
     h('div',{class:'field'}, h('h2',{text:'Dice'}),
       h('p',{class:'muted small',text:'Every roll comes from your device\'s secure random generator and is made before the AI sees what you do. Each roll is saved with the turn. The AI cannot change it.'})),
     h('div',{class:'field'}, h('h2',{text:'Danger'}), erase),
-    h('p',{class:'muted small',text:'Atlas version 5.0 (21 Dec)'})
+    h('p',{class:'muted small',text:'Atlas version 5.1 (25 Dec)'})
   );
 }
 

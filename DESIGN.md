@@ -38,3 +38,13 @@ Prose quality depends on the model. Studies behind these choices were small. Not
 - Core skills (Body, Mind, Will, Charm, Fortune) and learned skills are one list; each learned skill grows from a core skill (`w.skillCore`, keyword guess otherwise). Realm bonus on checks fed by the ladder. One overall Condition word (Peak to Critical) sets the single dice penalty.
 - Every world gets a ladder in its own form; preview shows how the brief was read and why.
 - Name lint (banned names, character name in the opening), twist spacing (8 turns), one check per part at most, plain-English rule.
+
+## v5.0 and v5.1 (21 and 25 Dec): name Atlas, theme Flux 2.1
+- Look: Flux 2.1 transit signs (green band, square corners, 3px rules, status plates with icon and word, Paper mode for the story page, no emoji icons).
+- Setup contract: power, realism, culture (12 packs), scale, hero template; staged world build with resume; code checks.
+- Turn: orders binding; max 2 dice checks per turn (code); dialogue and thoughts lints (one rewrite each); auto-continue until disruption; planner picks the hero's agenda for empty-box turns and "he decides"; habits (3+ repeats) with decay; nature drifts back; seeds gated by level and time.
+- Records: history log (Chronicle) with snapshots every 10 turns; sync check fixes people who spoke and deaths; per-turn numbers (dialogue, checks, ignored parts, lint fixes) in the export.
+- Optional two-step turn (Settings): referee call decides checks, code rolls, writer follows the outcomes. Default is the classic one-call turn.
+- Rule registry (rule: number it targets): dice cap: checksPerTurn; dialogue lint: quotePct; thoughts lint: fixes.thoughts; orders binding: ignoredPartsPct; habits: habitsFormed; sync: sync.*.
+- Frozen list: saves under `worlds.*`, file name `worlds.html`, old backup import, dice shown before the AI replies, Days control, interactables with Close, export and report box, offline use, key never exported.
+- Regression test: `tests/e2e.py` (fake AI, headless browser).
