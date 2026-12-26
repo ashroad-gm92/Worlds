@@ -236,7 +236,7 @@ const KEYS = {
   settings:'worlds.settings', index:'worlds.index', global:'worlds.global',
   world:function(id){return 'worlds.world.'+id;}
 };
-const GENRES = ['Fantasy','Realistic','Sci-fi','Horror','Cultivation (xianxia)','Post-apocalypse','Historical','Crime and mystery','Strange hybrid'];
+const GENRES = ['Fantasy','Realistic','Sci-fi','Horror','Cultivation (xianxia)','Post-apocalypse','Historical','Real world (true places and history)','Crime and mystery','Strange hybrid'];
 const TONES = ['Calm','Hopeful','Proud','Neutral','Tense','Grim','Playful'];
 const ALIGNS = ['Good','Neutral','Morally gray','Ruthless'];
 const RELS = ['None','Few','Normal','Many'];
@@ -271,6 +271,7 @@ const STYLE_RULES = `STYLE
 - Names: the character's name never changes. Use real names that fit the place and era in realistic worlds; invented names only in invented cultures.
 - Twists are rare. Most turns have none. No "woke up in a strange place" openings unless the player asked for it.`;
 const CODEX = {
+ 'Real world (true places and history)':'Our real world, accurately: real geography, calendars, prices, laws, jobs, transport and institutions for the chosen place and time. Ordinary people with ordinary problems; consequences follow real-world logic. Nothing supernatural.',
  'Cultivation (xianxia)':'Typical web-novel structure: a vast world of nested regions (mortal realm, continents, provinces, sect lands, secret realms, forbidden zones). Power rises through a long ladder: Qi Condensation (often 9 layers), Foundation Establishment, Core Formation, Nascent Soul, Spirit Severing, Void Refinement, Body Integration, Mahayana, Tribulation, then ascension; each major realm multiplies lifespan and power and needs a risky breakthrough (bottleneck, tribulation, inner demons). Resources are graded: spirit stones, herbs by age, pills by grade, beast cores, manuals and techniques by tier, formations, talismans, weapons and artifacts. Talent (spiritual roots, bloodlines, physique) and opportunity (inheritances, ruins, rare treasures) matter as much as effort. Sects have outer and inner disciples, elders and a patriarch; rival sects, demonic cultivators, merchant guilds, clans and rogue cultivators compete for veins and treasures. Killing for treasure is common; karma, grudges and face matter. A hermit lives by foraging, tempering the body, breathing exercises and forming a cave dwelling; early progress is slow and measured in days of practice, with small concrete signs (warmth in the dantian, a first qi thread, stronger senses, cleaner pores). Distances are huge and travel takes weeks.',
  'Fantasy':'A coherent magic system with a cost and a limit. Kingdoms, guilds, temples and outlaws each want something. Travel takes weeks. Money, food and gear matter. Old ruins hold danger and secrets. Races or peoples have long grudges. Monsters follow ecology, not whim.',
  'Realistic':'No supernatural. Ordinary life with jobs, money, family, weather, rules and small stakes. Tension comes from deadlines, debts, health, reputation and choices. Places and routines are specific. Other people have their own plans.',
@@ -288,6 +289,8 @@ THE PROCEDURE (work through it silently every turn)
 2. Read "brief" in the world state: tone, moral leaning, relationships, and things that must not appear. It overrides your habits. If it asks for realism, nothing fantastical or alien appears. If it says no relationships, add none. Keep the tone it asks for.
 3. For each part ask: is the outcome uncertain AND does it matter? Only then add a "check" (at most one per part, roughly none or one per turn on average). No check for routine things the character does well, for talking, walking, eating, looking, or when a result is obvious. A check tests only what the player tried. Choose the skill and difficulty from the fiction first; "skill" may be a core skill (Body, Mind, Will, Charm, Fortune) or a learned skill. Never add a check for something the player did not attempt.
 4. Look up each check's outcome in the dice table. Never decide an outcome yourself.
+4b. PLAN BEFORE YOU WRITE. For each part fill "plan" first, then write the narration from it: use the three details, play the subtext, show the obstacle. Name things (people, places, objects, numbers). Never write summary lines like "time passed" or "he felt a sense of". Dialogue is real speech with a want behind it; description is what he actually sees, hears and smells.
+4c. PARALLEL LIFE. The hero lives while the player steers: eating, sleeping, his work, his training and his habits happen by themselves when they are due (see ALSO IN PARALLEL) and are woven into the scene briefly, never as separate parts and never needing the player to type them. Whether a strong character still needs food or sleep follows the world's rules (need_rules), not habit.
 5. Work out consequences in this order: the character's body and mind; the people present (what each wants and does, from their own goals and memories); the place and time (how long it took, what it cost); the wider world (clocks, factions, events).
 6. Write the narration with concrete sensory detail. Show, do not summarize. Put the character's inner reaction in "thoughts". Avoid stock phrases.
 7. Update the state fields so they stay true. Remove what is dead, gone, healed or used up.
@@ -300,6 +303,8 @@ THE WORLD
 - Describe things in words. Avoid numbers unless natural (days, prices, headcounts).
 - Narration is read on a phone: short paragraphs, plain prose, no markdown, no lists. Each part gets its own narration (a single action 120 to 220 words; with several parts about 50 to 110 words each). The opening may run to 280 words.
 ${STYLE_RULES}
+- People in depth: every named person has their own goal, fear, secret, voice and a memory of how the hero treated them. They act on their goals off-screen ("doing") and the world reaches the hero through them. A person who was wronged remembers; one who was helped remembers. Let secrets leak only through behavior, never as a statement.
+- Real facts: when "real_facts" exists in the state, obey it: distances take real time, things cost realistic prices, wounds heal slowly, laws and institutions bite.
 - Dialogue: about half of your paragraphs should contain spoken lines. Keep paragraphs short (15 to 30 words). Give each NPC a distinct voice (diction, rhythm, what they avoid saying) and record it in "voice". Characters talk past each other, interrupt, lie and hold back. Let conversation carry plot and relationships, and let the player's choice of what to say matter.
 - The bible in the state is the fixed law of this world (laws, factions, figures, places, levels). Never contradict it. Factions and figures keep acting while the player is elsewhere; let them cause events. Add to it with "bible_add" whenever you create something important.
 - Threads: plant small open questions (an unexplained debt, a missing person, a rumor) in "threads" and pay one off roughly every 8 turns, then remove it. A thread is a promise to the player.
@@ -334,7 +339,7 @@ DICE
 REPLY FORMAT
 Reply with ONE JSON object and nothing else. Omit optional fields when nothing changed.
 {
- "parts": [{"action": string (the player's piece, short), "narration": string (what happens in THIS action: 1 to 3 short paragraphs), "time": {"minutes":n} or {"hours":n} or {"days":n}, "check": null | {"skill":string (a core skill or a learned skill),"difficulty":"Easy|Fair|Hard|Brutal","why":string (2 to 6 words),"purpose":"improve|protect|risk|maintain","claimed_outcome":"great_success|success|cost|failure|disaster","result":string (one plain sentence matching the outcome)}}] (one entry per player piece, in order; write this FIRST),
+ "parts": [{"action": string (the player's piece, short), "plan": {"goal":string (what the main person wants here),"obstacle":string,"subtext":string (what is unsaid),"details":[3 concrete things: a name, number, object, sound or smell]} (think this through BEFORE writing the narration; keep it short),"narration": string (what happens in THIS action: 1 to 3 short paragraphs), "time": {"minutes":n} or {"hours":n} or {"days":n}, "check": null | {"skill":string (a core skill or a learned skill),"difficulty":"Easy|Fair|Hard|Brutal","why":string (2 to 6 words),"purpose":"improve|protect|risk|maintain","claimed_outcome":"great_success|success|cost|failure|disaster","result":string (one plain sentence matching the outcome)}}] (one entry per player piece, in order; write this FIRST),
  "narration": string (ONLY for the opening turn and for skips or routines; otherwise leave out),
  "twist": true|false (true only if this turn has a major surprise),
  "thoughts": string (the character's inner voice, 1 to 3 sentences),
@@ -357,13 +362,14 @@ Reply with ONE JSON object and nothing else. Omit optional fields when nothing c
  "condition": [{"text":string,"severity":"light|serious|critical"}] (the FULL list),
  "resources": {name:"drained|low|steady|full"} (only changed or new),
  "needs": {name: days per level lost} (only when you add or change one),
+ "need_rules": [{"need":string,"from_level":string (a ladder level),"days":number (days per level lost from that level on; 0 = no longer needs it)}] (only when this world's rules change a need at higher power, e.g. a strong cultivator eats rarely and sleeps little),
  "items_add": [string], "items_remove": [string],
  "abilities": {name: short description}, "abilities_remove": [string],
  "skills_new": {name: why}, "training": [{"skill":string,"quality":"solo|mentor","n":number of periods practiced, 1 to 6}], "breakthrough": {"skill":string,"why":string},
  "traits": {trait: word} (very rare),
  "lean": {axis: -1 or 1},
  "reputation": {group: word},
- "npcs": [{"name":string,"voice":string,"goal":string,"attitude":string,"bond":"stranger|acquaintance|friend|close|rival|enemy","memory":string,"age":number,"status":"alive|dead|gone"}],
+ "npcs": [{"name":string,"voice":string,"fear":string (what scares them),"secret":string (what they hide; only the app and you know it),"doing":string (what they are busy with right now, off-screen),"goal":string,"attitude":string,"bond":"stranger|acquaintance|friend|close|rival|enemy","memory":string,"age":number,"status":"alive|dead|gone"}],
  "facts_add": [string], "facts_remove": [string],
  "goals": [string] (the FULL list of active goals),
  "deeds_add": [string],
@@ -458,7 +464,7 @@ function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return tr
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
 const DEFAULT_SETTINGS = {worldGrow:true, length:'normal', geminiArchitect:'', worldCheck:true, carry:true, brain:'gemini', geminiKey:'', geminiModel:'gemini-3.1-flash-lite', localUrl:'http://localhost:11434/v1', localModel:'', localKey:'',
-  textSize:'l', theme:'auto', twostep:false, story:'paper', showChanges:true, suggest:true, thoughts:true};
+  textSize:'l', theme:'auto', view:'hero', twostep:false, story:'paper', showChanges:true, suggest:true, thoughts:true};
 function defaultGlobal(){ return {notes:[], titles:[], lessons:[], feedback:[], lean:{}, worldsEnded:0, lastExportAt:0, turnsSinceExport:0, endedSinceExport:0, echoes:[], proposed:[]}; }
 
 let settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(KEYS.settings, {}));
@@ -519,7 +525,7 @@ function normalizeWorld(w){
   if(out.prog && (!Array.isArray(out.prog.levels) || out.prog.levels.length<2)) out.prog = null;
   out.npcs = asArr(out.npcs).map(function(n){ return Object.assign({status:'alive',bond:'',age:null}, n); });
   ['items','goals','deeds','facts','turns','achievements','clocks','rolls','seed','threads','heritage','untrained','seeds','usedSeeds','beats','nameSeeds','known','projects','nextUp','habits','bg','chronicle'].forEach(function(k){ out[k]=asArr(out[k]); });
-  ['needs','practice','lean','lastBreak','reputation','skillCore','seedGate','habitCount','leanPrev','sync'].forEach(function(k){ if(!out[k]||typeof out[k]!=='object') out[k]={}; });
+  ['needs','practice','lean','lastBreak','reputation','skillCore','realFacts','seedGate','habitCount','leanPrev','sync'].forEach(function(k){ if(!out[k]||typeof out[k]!=='object') out[k]={}; });
   return out;
 }
 function loadWorld(id){ const w=lsGet(KEYS.world(id), null); return w?normalizeWorld(w):null; }
@@ -530,6 +536,7 @@ function saveWorld(w){
   const i = index.findIndex(function(e){return e.id===w.id;});
   if(i>=0) index[i]=entry; else index.push(entry);
   saveIndex();
+  try{ scheduleBackup(); }catch(e){}
   return ok;
 }
 function deleteWorld(id){ lsDel(KEYS.world(id)); index = index.filter(function(e){return e.id!==id;}); saveIndex(); }
@@ -730,7 +737,7 @@ function guessReality(genres, avoid, power){
   const bad = /(magic|fantasy|supernatural|alien|monster|ghost|superpower)/i.test(avoid||'');
   if(bad) return 'mundane';
   if(!genres.length) return '';
-  const plain = ['Realistic','Historical','Crime and mystery','Post-apocalypse'];
+  const plain = ['Realistic','Historical','Real world (true places and history)','Crime and mystery','Post-apocalypse'];
   return genres.every(function(g){return plain.indexOf(g)>=0;}) ? 'mundane' : 'fantastic';
 }
 function pickHeritage(draft, genres, avoid){
@@ -939,8 +946,10 @@ function advanceTime(w, days){
   Object.keys(w.needs).forEach(function(k){
     const n = w.needs[k]; if(!n || !(n.days>0)) return;
     let lvl = LEVELS.indexOf(c.resources[k]); if(lvl<0) lvl = 3;
+    const nd = needDays(w, k, n.days);
+    if(nd<=0){ n.acc = 0; return; }
     n.acc = (n.acc||0) + days;
-    while(n.acc >= n.days && lvl>0){ lvl--; n.acc -= n.days; }
+    while(n.acc >= nd && lvl>0){ lvl--; n.acc -= nd; }
     if(lvl===0) n.acc = 0;
     c.resources[k] = LEVELS[lvl];
   });
@@ -1115,11 +1124,12 @@ function stateForAI(w){
   const alive = w.npcs.filter(function(n){return n.status==='alive';});
   const gone = w.npcs.filter(function(n){return n.status!=='alive';}).map(function(n){return n.name+' ('+n.status+')';});
   const needs = {}; Object.keys(w.needs).forEach(function(k){ needs[k] = 'loses one level about every '+fmtDuration(w.needs[k].days); });
-  return {title:w.title, genres:w.genres, premise:w.premise, brief:w.brief, bible:w.bible, progression:progState(w), base:w.base, nature:leanWords(w.lean), habits:w.habits, projects:w.projects.map(function(p){return {name:p.name, stage:p.at+' of '+p.stages, finished:p.at>=p.stages};}), story_plan:w.beats, arc:w.arc, goals:w.goals, open_threads:w.threads, recent_beats:w.turns.slice(-12).map(function(t){return t.beat;}).filter(Boolean),
+  const needRules = (w.needRules||[]).map(function(r){ return r.need+(r.days>0?' every '+fmtDuration(r.days):' not needed')+' from '+r.from; });
+  return {title:w.title, genres:w.genres, premise:w.premise, brief:w.brief, bible:w.bible, progression:progState(w), need_rules:needRules.length?needRules:undefined, base:w.base, nature:leanWords(w.lean), habits:w.habits, projects:w.projects.map(function(p){return {name:p.name, stage:p.at+' of '+p.stages, finished:p.at>=p.stages};}), story_plan:w.beats, arc:w.arc, goals:w.goals, open_threads:w.threads, recent_beats:w.turns.slice(-12).map(function(t){return t.beat;}).filter(Boolean),
     when:w.when, time_elapsed:fmtDuration(w.elapsedDays), turn:w.turns.length, world_difficulty:w.difficulty,
     character:{name:c.name, concept:c.concept, age:typeof c.age==='number'?Math.floor(c.age):null, lifespan_years:c.lifespan, years_left:yearsLeft(w),
       core_skills:c.traits, skills:skills, innate_abilities:c.abilities, condition_word_set_by_app_do_not_copy:oc.word+(oc.reason?' ('+oc.reason+')':''), injuries:c.condition, can_do:capabilities(w), resources:c.resources, items:w.items},
-    needs:needs, leanings:leanWords(w.lean), reputation:w.reputation, npcs:alive, departed_npcs:gone,
+    needs:needs, leanings:leanWords(w.lean), reputation:w.reputation, npcs:alive, departed_npcs:gone, real_facts:(w.realFacts&&Object.keys(w.realFacts).length?w.realFacts:undefined),
     facts:w.facts, recent_deeds:w.deeds.slice(-12), hidden_clocks:w.clocks};
 }
 function recentTurns(w,n){
@@ -1131,7 +1141,9 @@ function recentTurns(w,n){
 function briefText(w){
   const b = w.brief||{};
   const L = [];
+  if(b.novel) L.push(novelBrief(b, null, NV_CACHE[b.novel.id]));
   L.push('Genres chosen: '+(w.genres.length?w.genres.join(', '):'none chosen; invent an original mix')+'. The genres "Realistic" and "Historical" describe grounded tone and detail. They NEVER remove a power system unless Power below says none.');
+  if(w.genres.some(function(g){return /^Real world/i.test(g);})) L.push('REAL WORLD: this is our real world. Use real places, real dates, real institutions, real prices and real distances accurately. Real famous people may only be mentioned from a distance; they never speak or act on screen. Invent ordinary people instead. Nothing supernatural unless POWER says so.');
   if(b.power==='none') L.push('POWER: none. No supernatural power, magic, aliens or monsters exist.');
   else if(b.power==='hidden') L.push('POWER: rare or hidden. Real power exists but few know it; it is costly and secret.');
   else if(b.power==='open') L.push('POWER: open. A real power system exists and people live with it openly (the genre says which kind). Keep it in the world even if the realism is grounded.');
@@ -1179,10 +1191,10 @@ function designCommon(w, change, fails){
 }
 function designPromptA(w, change, fails){
   return 'DESIGN STEP 1 OF 3: the core. Planning only; no opening narration.\n' + designCommon(w, change, fails)
-  + 'Fit the character to the premise and the hero type. Start with 1 to 4 skills (Novice or Capable) with "skill_core". Give an age and a natural lifespan_years. Define 1 to 3 "needs" (days per level lost) with starting levels in "resources".\n'
+  + 'Fit the character to the premise and the hero type. Start with 1 to 4 skills (Novice or Capable) with "skill_core". Give an age and a natural lifespan_years. Define 1 to 3 "needs" (days per level lost) with starting levels in "resources". If the rules of the world change these needs at higher levels of the ladder (a strong cultivator no longer eats daily, a vampire never sleeps), give "need_rules":[{"need","from_level","days" (0 = no longer needed)}], taken from the novel or genre; otherwise leave it empty and let him eat and sleep like anyone.\n'
   + 'LADDER: EVERY world has exactly one progression ladder, in the form that fits the world: a cultivation realm, magic circles, a job title or standing, a military or guild rank, tech tiers, craft mastery. A realistic world still has a ladder with realistic, slow steps. If the brief says "realistic X", keep X and make it grounded. Put learnable abilities in skills; use abilities only for innate powers. Each skill grows from one core skill (Body, Mind, Will, Charm or Fortune).\n'
   + 'The design must have: a personal stake the character can lose; 4 to 6 laws with limits and costs; a ladder of at least '+scaleN(w).ladder+' named levels with "fed_by" (skill names or activity words) and "gate_levels" (levels that need a risky breakthrough).\n'
-  + 'Reply with ONE JSON object: {"title" (2 to 4 words),"premise" (one sentence),"reality":"mundane"|"fantastic","culture":one id from ['+Object.keys(CULTURES).join(', ')+'],"brief_reading" (2 plain sentences),"ladder_why" (1 or 2 plain sentences: is there a supernatural power system, and what is the ladder),"character":{"name","concept","age","lifespan_years","habits":[2 to 3],"traits":{"Body","Mind","Will","Charm","Fortune"},"skills":{name:word},"skill_core":{name:"Body|Mind|Will|Charm|Fortune"},"abilities":{name:description},"condition":[],"resources":{name:level},"items":[]},"needs":{name:days},"goals":[],"arc":{"title","goal","stage"},"plan":"private","laws":[],"calendar":"","progression":{"name","levels":[every stage in order],"gate_levels":[],"fed_by":[]},"issue":(optional)}\n\nReply with the JSON object only.';
+  + 'Reply with ONE JSON object: {"title" (2 to 4 words),"premise" (one sentence),"reality":"mundane"|"fantastic","real_facts" (for mundane worlds only, otherwise an empty object: {"era","money","travel","law","work","food","medicine"}, one plain, real, checkable sentence each for this place and time),"culture":one id from ['+Object.keys(CULTURES).join(', ')+'],"brief_reading" (2 plain sentences),"ladder_why" (1 or 2 plain sentences: is there a supernatural power system, and what is the ladder),"character":{"name","concept","age","lifespan_years","habits":[2 to 3],"traits":{"Body","Mind","Will","Charm","Fortune"},"skills":{name:word},"skill_core":{name:"Body|Mind|Will|Charm|Fortune"},"abilities":{name:description},"condition":[],"resources":{name:level},"items":[]},"needs":{name:days},"goals":[],"arc":{"title","goal","stage"},"plan":"private","laws":[],"calendar":"","progression":{"name","levels":[every stage in order],"gate_levels":[],"fed_by":[]},"issue":(optional)}\n\nReply with the JSON object only.';
 }
 function designPromptB(w, A, change, fails){
   const sn = scaleN(w), rn = REL_N[(w.brief||{}).relationships] || [0,12];
@@ -1364,6 +1376,8 @@ function turnPrompt(w, action, rolls, evt, corr, x){
     + '\n\nDICE FOR THIS TURN (one per part, rolled by the app before you saw the action; look up, do not calculate):\n'+rollTable(w, rolls)
     + (evt ? '\n\nWORLD EVENT THIS TURN (a suggestion; adapt it so it makes sense in this place. In remote or isolated places turn visitors into weather, animals, finds or traces): '+evt : '')
     + skillOffer(w)
+    + canonBlock(w)
+    + (settings.view==='wide' ? '\n\nVIEWPOINT: close third person on the hero, but when it matters you may cut (after a blank line starting with a place or person name) to what another person does or says elsewhere, as the hero would later learn it or the reader sees it. Keep these cuts short. The hero\'s inner thoughts stay in "thoughts".' : '')
     + (x.agenda ? '\n\nAPP AGENDA (picked by the app from his needs, habits and goals; follow it where the player gave no order, in his own way): '+x.agenda : '')
     + '\n\nPACING PHASE: '+PHASE_TEXT[w.phase||'build']
     + (twistOk ? '' : '\n\nNO TWIST THIS TURN: a twist happened recently. No sudden reveal, betrayal, ambush or surprise arrival. Let earlier consequences play out.')
@@ -1378,6 +1392,7 @@ function turnPrompt(w, action, rolls, evt, corr, x){
         : '\n\nPARTS TO PLAY (the app split the player\'s message at commas, semicolons and line breaks; each is ONE action; write exactly '+parts.length+' entries in "parts", in this order, and use ROLL n for the check in part n):\n'+parts.map(function(t,i){return (i+1)+'. '+t;}).join('\n'))
     + '\n\nLENGTH: about '+per+' words of narration per part.'
     + (x.miss ? '\n\nYOUR LAST REPLY LEFT SOME PARTS OUT. Write every part.' : '')
+    + dutiesBlock(w)
     + (x.fix ? '\n\n'+x.fix : '')
     + (x.focus ? '\n\nTHE PLAYER TAPPED THESE (the actions concern them; if the player wrote no actions, the character deals with them in his own way): '+x.focus : '')
     + '\n\nPLAYER ACTION (whole message):\n'+action;
@@ -1402,6 +1417,16 @@ function clampStartTraits(w){
     c.traits[t] = TRAIT_WORDS[i];
   });
   c.traits.Fortune = w.fortune;
+}
+function setNeedRules(w, rules){
+  w.needRules = asArr(rules).map(function(r){ return r && {need:norm(r.need), from:norm(r.from_level), days:num(r.days)}; }).filter(function(r){ return r && r.need && r.from && r.days>=0; }).slice(0,8);
+}
+function needDays(w, k, base){
+  const rules = (w.needRules||[]).filter(function(r){ return r.need===k; });
+  if(!rules.length || !w.prog) return base;
+  let best=null, bi=-1;
+  rules.forEach(function(r){ const i = w.prog.levels.findIndex(function(l){return String(l).toLowerCase()===r.from.toLowerCase();}); if(i>=0 && i<=w.prog.idx && i>bi){ bi=i; best=r; } });
+  return best ? best.days : base;
 }
 function setNeed(w, name, days){
   const key = norm(name); if(!key) return;
@@ -1439,6 +1464,7 @@ function applyUpdate(w, u, ctx){
     w.habits = asArr(u.character && u.character.habits).map(norm).filter(Boolean).slice(0,4);
     w.known = asArr(u.known_at_start).map(function(x){return norm(x).toLowerCase();}).filter(Boolean);
     if(!w.reality){ const r=norm(u.reality).toLowerCase(); w.reality = r==='mundane'?'mundane':'fantastic'; }
+    if(u.real_facts && typeof u.real_facts==='object' && !Array.isArray(u.real_facts)){ const rf={}; ['era','money','travel','law','work','food','medicine'].forEach(function(k){ if(norm(u.real_facts[k])) rf[k]=norm(u.real_facts[k]).slice(0,200); }); if(Object.keys(rf).length) w.realFacts = rf; }
     const ch = u.character || {};
     c.name = norm(ch.name) || 'The traveller'; c.concept = norm(ch.concept);
     c.age = num(ch.age)>0 ? num(ch.age) : null;
@@ -1463,12 +1489,14 @@ function applyUpdate(w, u, ctx){
     applyHeritage(w);
     w.needs = {};
     Object.keys(u.needs||{}).slice(0,4).forEach(function(k){ setNeed(w,k,u.needs[k]); });
+    setNeedRules(w,u.need_rules);
   }else{
     const days = timeToDays(u.time_passed); out.days = days;
     if(days>0) advanceTime(w, days);
     if(num(u.lifespan_years)>0) c.lifespan = num(u.lifespan_years);
     if(Array.isArray(u.condition)) c.condition = u.condition.map(normCond).filter(function(x){return x.text;}).slice(0,12);
     if(u.needs && typeof u.needs==='object') Object.keys(u.needs).slice(0,6).forEach(function(k){ setNeed(w,k,u.needs[k]); });
+    if(u.need_rules) setNeedRules(w,u.need_rules);
   }
   if(!ctx.opening){
     const st = u.style;
@@ -1551,7 +1579,7 @@ function applyUpdate(w, u, ctx){
     const name = norm(n && n.name); if(!name) return;
     let cur = w.npcs.find(function(x){return x.name.toLowerCase()===name.toLowerCase();});
     if(!cur){ cur={name:name,goal:'',attitude:'',bond:'',memory:'',age:null,status:'alive'}; w.npcs.push(cur); }
-    ['goal','attitude','bond','memory','voice'].forEach(function(f){ if(norm(n[f])) cur[f]=norm(n[f]); });
+    ['goal','attitude','bond','memory','voice','fear','secret','doing'].forEach(function(f){ if(norm(n[f])) cur[f]=norm(n[f]); });
     if(num(n.age)>0) cur.age = num(n.age);
     const st = norm(n.status).toLowerCase(); if(st==='alive'||st==='dead'||st==='gone') cur.status = st;
   });
@@ -1672,7 +1700,7 @@ function paras(text){ return String(text||'').split(/\n{2,}|\n/).map(norm).filte
    Views: tabs
    ===================================================================== */
 const UI = {tab:'worlds', creating:false, draft:null};
-function freshDraft(){ return {genres:[], world:'', character:'', tone:'', align:'', rels:'', start:'', avoid:'', diff:'dice', carry:true, power:'', realism:'', culture:'', scale:'', hero:''}; }
+function freshDraft(){ return {genres:[], world:'', character:'', tone:'', align:'', rels:'', start:'', avoid:'', diff:'dice', carry:true, power:'', realism:'', culture:'', scale:'', hero:'', novel:null}; }
 UI.draft = freshDraft();
 let P = null; // the world being played
 
@@ -1754,6 +1782,7 @@ function viewNew(){
     h('div',{class:'field'}, h('label',{text:'Genre (pick any, or none for a surprise)'}), h('div',{class:'chips'},genreBtns)),
     h('div',{class:'field'}, h('label',{for:'wdesc',text:'The world'}), worldIn),
     h('div',{class:'field'}, h('label',{for:'cdesc',text:'Your character'}), charIn),
+    h('details',{open:!!d.novel}, h('summary',{text:'Play inside a novel (.epub you own)'}), novelBox(d)),
     h('details',{open:true}, h('summary',{text:'World rules (each one is a promise the app keeps)'}), h('div',{class:'body'},
       h('div',{class:'field'}, h('label',{text:'Hero'}), pairChips(HEROES.map(function(x){return [x,x];}),'hero',d), h('p',{class:'muted small',text:'Overpowered really starts strong. Miserable really starts at the bottom. Blank: the AI chooses.'})),
       h('div',{class:'field'}, h('label',{text:'Power in this world'}), pairChips(POWERS,'power',d)),
@@ -1779,6 +1808,12 @@ function viewNew(){
 }
 
 function startNew(d){
+  if(d.novel){
+    const meta = novelMeta(d.novel.id);
+    if(!meta){ toast('Book not found','Add the epub again under Play inside a novel.'); return; }
+    if(meta.done < Math.min(meta.total, (d.novel.startCh||1)+10)){ toast('Read the book in first','Tap "Read the book in" under Play inside a novel.'); return; }
+    d.world = d.world || ''; 
+  }
   const dRoll = rollInt(100), fRoll = rollInt(100), sRoll = rollInt(STARTS.length);
   const chosen = d.diff && d.diff!=='dice';
   const difficulty = chosen ? d.diff : (dRoll<=15?'Playground':dRoll<=55?'Fair':dRoll<=85?'Harsh':'Brutal');
@@ -1788,10 +1823,11 @@ function startNew(d){
   rolls.push({what:'Fortune',value:fRoll});
   if(!d.start) rolls.push({what:'Opening situation',value:sRoll});
   const cult = CULTURES[d.culture] ? d.culture : (d.genres.indexOf('Cultivation (xianxia)')>=0 && !d.culture ? 'chinese' : '');
-  let power = d.power || ''; if(!power && d.genres.some(function(g){return g==='Cultivation (xianxia)'||g==='Fantasy';})) power = 'open';
-  const brief = {world:norm(d.world), character:norm(d.character), tone:d.tone||'', alignment:d.align||'', relationships:d.rels||'', start:d.start||'', avoid:norm(d.avoid), power:power, realism:d.realism||'', culture:cult, scale:d.scale||'', hero:d.hero||''};
+  let power = d.power || ''; if(!power && d.genres.some(function(g){return /^Real world/.test(g);})) power = 'none'; if(!power && d.genres.some(function(g){return g==='Cultivation (xianxia)'||g==='Fantasy';})) power = 'open';
+  const brief = {world:norm(d.world), character:norm(d.character), tone:d.tone||'', alignment:d.align||'', relationships:d.rels||'', start:d.start||'', avoid:norm(d.avoid), power:power, realism:d.realism||'', culture:cult, scale:d.scale||'', novel:d.novel?{id:d.novel.id,title:d.novel.title,startCh:d.novel.startCh||1,role:d.novel.role,name:norm(d.novel.name),desc:norm(d.novel.desc),know:!!d.novel.know}:null, hero:d.hero||''};
   const w = normalizeWorld({id:uid(),createdAt:Date.now(),updatedAt:Date.now(),genres:d.genres.slice(),brief:brief,difficulty:difficulty,diffChosen:!!chosen,diffRevealed:!!chosen,
     heritage:pickHeritage(d, d.genres, d.avoid), reality:guessReality(d.genres, d.avoid, power), culture:cult,
+    novel:d.novel?{id:d.novel.id,title:d.novel.title,startCh:d.novel.startCh||1,role:d.novel.role,name:norm(d.novel.name),know:!!d.novel.know,state:{},startDay:null}:null,
     fortune:fortune,seed:[rollInt(9999),rollInt(9999),rollInt(9999)],nameSeeds:(cult&&cult!=='invented'?cultureNames(cult,8):nameSeeds(6)),stage:'design',knownInit:true,rolls:rolls,openingSituation:STARTS[sRoll-1]});
   saveWorld(w);
   UI.creating=false; UI.draft=freshDraft();
@@ -1856,6 +1892,10 @@ function viewSettings(){
     const b = h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String(!!settings.twostep===o[0]),on:{click:function(){settings.twostep=o[0];saveSettings();turnBtns.forEach(function(x,i){x.setAttribute('aria-pressed',String((i===1)===o[0]));});}}}, o[1]);
     return b;
   });
+  const viewBtns = [['hero','Stay with the hero'],['wide','Cut to others too']].map(function(o){
+    const b = h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String((settings.view||'hero')===o[0]),on:{click:function(){settings.view=o[0];saveSettings();viewBtns.forEach(function(x,i){x.setAttribute('aria-pressed',String(['hero','wide'][i]===o[0]));});}}}, o[1]);
+    return b;
+  });
   const lenBtns = [['short','Short'],['normal','Normal'],['long','Long (novel)']].map(function(o){
     const b = h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String(settings.length===o[0]),on:{click:function(){settings.length=o[0];saveSettings();lenBtns.forEach(function(x,i){x.setAttribute('aria-pressed',String(['short','normal','long'][i]===settings.length));});}}},o[1]);
     return b;
@@ -1899,7 +1939,9 @@ function viewSettings(){
   const localUrl = h('input',{id:'lurl',type:'text',autocapitalize:'off',spellcheck:'false',on:{input:function(){settings.localUrl=localUrl.value.trim();saveSettings();}}}); localUrl.value=settings.localUrl;
   const localModel = h('input',{id:'lmodel',type:'text',autocapitalize:'off',spellcheck:'false',placeholder:'for example llama3.1:8b',on:{input:function(){settings.localModel=localModel.value.trim();saveSettings();}}}); localModel.value=settings.localModel;
 
-  const fileIn = h('input',{type:'file',accept:'.json,application/json',hidden:true,on:{change:function(){ if(fileIn.files[0]) importFile(fileIn.files[0], backupMsg); fileIn.value=''; }}});
+  let importMode = 'merge';
+  const passIn = h('input',{type:'password',id:'bkpass',autocomplete:'new-password',value:settings.backupPass||'',on:{change:function(){ settings.backupPass=passIn.value; saveSettings(); backupMsg.textContent = passIn.value?'Passphrase saved on this device. The next backup is encrypted.':'Passphrase removed. The next backup is plain text.'; }}});
+  const fileIn = h('input',{type:'file',accept:'.json,application/json',hidden:true,on:{change:function(){ if(fileIn.files[0]) importFile(fileIn.files[0], backupMsg, importMode); fileIn.value=''; importMode='merge'; }}});
   const backupMsg = h('p',{class:'small muted',role:'status'});
   const erase = armButton(h('button',{class:'btn'}),'Erase all worlds and records','Tap again to erase everything',function(){
     index.forEach(function(e){lsDel(KEYS.world(e.id));}); index=[]; saveIndex(); G=defaultGlobal(); saveGlobal(); backupMsg.textContent='Everything was erased from this device.'; render();
@@ -1911,6 +1953,7 @@ function viewSettings(){
       h('label',{text:'Story text size'}), h('div',{class:'seg',role:'radiogroup'},sizeBtns),
       h('label',{text:'Theme'}), h('div',{class:'seg',role:'radiogroup'},themeBtns),
       h('label',{text:'Turn style'}), h('p',{class:'muted small',text:'Two-step asks the AI which actions need dice first, then writes the story to the dice result. It uses about one more AI call per turn. Switch back if you see "busy" errors.'}), h('div',{class:'seg',role:'radiogroup'},turnBtns),
+      h('label',{text:'Viewpoint (third person)'}), h('div',{class:'seg',role:'radiogroup'},viewBtns),
       h('label',{text:'Story page'}), h('div',{class:'seg',role:'radiogroup'},storyBtns),
       h('label',{text:'Story length per turn'}), h('div',{class:'seg',role:'radiogroup'},lenBtns),
       h('label',{text:'In the story'}),
@@ -1930,13 +1973,23 @@ function viewSettings(){
       h('div',{class:'row'}, test), status
     ],
     h('div',{class:'field'}, h('h2',{text:'Backup'}),
-      h('p',{class:'muted small',text:'Worlds are saved in this browser only, tied to this exact web address. Export a file now and then. Import it on any device to continue there.'}),
-      h('div',{class:'row'}, h('button',{class:'btn primary',on:{click:exportAll}},'Export everything (backup + feedback, one file)'), h('button',{class:'btn',on:{click:function(){fileIn.click();}}},'Import a file'), fileIn),
+      h('p',{class:'muted small',text:'Worlds are saved in this browser only, tied to this exact web address. A backup file lets you continue on another device or after a reset.'}),
+      BK_SUPPORTED ? [
+        h('p',{class:'small',text:BK.dir ? 'Automatic backup folder: '+(BK.dir.name||'chosen')+(BK.perm==='granted'?'':' (needs your permission)') : 'No backup folder chosen yet.'}),
+        h('div',{class:'row'}, h('button',{class:'btn primary',on:{click:chooseBackupFolder}},BK.dir?'Change backup folder':'Choose backup folder'),
+          BK.dir && BK.perm!=='granted' ? h('button',{class:'btn',on:{click:async function(){ const ok=await runBackup(true); backupMsg.textContent = ok?'Backup saved.':(settings.backupErr||'No permission.'); render(); }}},'Allow saving') : null,
+          BK.dir ? h('button',{class:'btn',on:{click:async function(){ const ok=await runBackup(true); backupMsg.textContent = ok?'Backup saved.':(settings.backupErr||'Failed.'); }}},'Back up now') : null)
+      ] : h('p',{class:'small',text:'This browser (most phone browsers) cannot save to a chosen folder by itself. Use "Save a backup file" below; the app reminds you when a backup is due.'}),
+      settings.lastBackupAt ? h('p',{class:'small muted',text:'Last automatic backup: '+ago(settings.lastBackupAt)}) : null,
+      settings.backupErr ? h('p',{class:'small',style:'color:var(--danger);font-weight:700',text:settings.backupErr}) : null,
+      h('div',{class:'field'}, h('label',{for:'bkpass',text:'Backup passphrase (optional, encrypts the file)'}), passIn,
+        h('p',{class:'muted small',text:'Your stories can be private. With a passphrase the file is unreadable without it. If you forget it, the file cannot be opened. Stored only on this device.'})),
+      h('div',{class:'row'}, h('button',{class:'btn primary',on:{click:exportAll}},'Save a backup file'), h('button',{class:'btn',on:{click:function(){ importMode='merge'; fileIn.click(); }}},'Restore: add to what I have'),
+        armButton(h('button',{class:'btn'}),'Restore: replace everything','Tap again, then pick the file',function(){ importMode='replace'; fileIn.click(); })), fileIn,
       h('button',{class:'btn quiet',on:{click:async function(){ const t=JSON.stringify(buildBackup()); if(await copyText(t)){backupMsg.textContent='Backup text copied.';}else{showTextSheet('Backup text',t);} }}},'Copy backup as text instead'),
       backupMsg),
-    h('div',{class:'field'}, h('h2',{text:'Feedback for the next update'}),
-      h('p',{class:'muted small',text:'Problems the app notices, problems the AI notices, and your own notes collect here. They are saved inside Export everything.'}),
-      h('div',{class:'row'}, h('button',{class:'btn',on:{click:function(){openFeedbackSheet(false);}}},'Add a note'), ),
+    h('div',{class:'field'}, h('h2',{text:'Error log'}),
+      h('p',{class:'muted small',text:'The app keeps a short log of its own errors and checks (no story text). It is saved in your backup folder. Send it only when asked. Write problems you notice directly in the chat with Claude.'}),
       feedbackList()),
     G.proposed.length ? h('div',{class:'field'}, h('h2',{text:'Suggested rules (not used until you approve)'}),
       h('p',{class:'muted small',text:'These were written by the AI about itself after finished worlds. Approve only ones that fix a real problem you saw.'}),
@@ -1947,25 +2000,11 @@ function viewSettings(){
     h('div',{class:'field'}, h('h2',{text:'Dice'}),
       h('p',{class:'muted small',text:'Every roll comes from your device\'s secure random generator and is made before the AI sees what you do. Each roll is saved with the turn. The AI cannot change it.'})),
     h('div',{class:'field'}, h('h2',{text:'Danger'}), erase),
-    h('p',{class:'muted small',text:'Atlas version 5.1 (25 Dec)'})
+    h('p',{class:'muted small',text:'Atlas version 5.2 (26 Dec)'})
   );
 }
 
-/* ---------- Feedback log ---------- */
-function openFeedbackSheet(withCtx){
-  const ta = h('textarea',{id:'fbtext',rows:5,placeholder:'What went wrong, or what should change? For example: the GM forgot that Old Tam was hurt.'});
-  const msg = h('p',{class:'small muted',role:'status'});
-  let close;
-  const save = h('button',{class:'btn primary',on:{click:function(){
-    const t = norm(ta.value); if(!t){ msg.textContent='Write a note first.'; return; }
-    let ctx = null;
-    if(withCtx && P && P.w.turns.length){ const lt=P.w.turns[P.w.turns.length-1]; ctx={action:lt.action, narration:lt.narration.slice(0,700), dice:checksOf(lt).map(checkLine).join(' | ')||null}; }
-    logFeedback('manual', t, ctx); close();
-    toast('Saved to the feedback log','Export it from Settings when you want a review.');
-    if(!P && UI.tab==='settings') render();
-  }}},'Save note');
-  close = openSheet('Report a problem or idea', [h('p',{class:'muted small',text:withCtx?'The last turn is attached automatically.':'Saved on this device.'}), ta, h('div',{class:'row'},save), msg]);
-}
+/* ---------- Metrics export (no report box: issues are written in chat) ---------- */
 function feedbackData(){
   const worlds = index.map(function(e){
     const w = loadWorld(e.id); if(!w) return null;
@@ -1986,8 +2025,8 @@ function exportReview(onlyId){
   toast('Review file created','Send this one file to Claude.');
 }
 function feedbackList(){
-  const kindLabel = {auto:'App', ai:'AI', manual:'You'};
-  return h('details',{}, h('summary',{text:'Feedback log ('+G.feedback.length+')'}), h('div',{class:'body'},
+  const kindLabel = {auto:'App', ai:'AI', manual:'You', error:'Error'};
+  return h('details',{}, h('summary',{text:'Log entries ('+G.feedback.length+')'}), h('div',{class:'body'},
     G.feedback.length ? G.feedback.slice().reverse().slice(0,60).map(function(f){
       return h('div',{class:'card'},
         h('span',{class:'muted small',text:kindLabel[f.kind]+' · '+ago(f.at)+(f.world?' · '+f.world:'')+(f.turn!=null?' · turn '+f.turn:'')}),
@@ -1996,6 +2035,310 @@ function feedbackList(){
     }) : h('p',{class:'muted',text:'Nothing yet.'}),
     G.feedback.length ? armButton(h('button',{class:'btn'}),'Clear the whole log','Tap again to clear',function(){ G.feedback=[]; saveGlobal(); render(); }) : null));
 }
+
+/* =====================================================================
+   Novel mode: play inside a novel you own (.epub). The novel is read once into a canon record
+   (summaries, timeline, cast, power system) kept on this device in IndexedDB. Chapter text is never uploaded
+   except to your own AI key for reading. Canon events happen at their pace unless your actions change them.
+   ===================================================================== */
+const NV_CACHE = {};
+const nvDB = {
+  open:function(){ return new Promise(function(res,rej){ const r=indexedDB.open('atlas-novels',1); r.onupgradeneeded=function(){ r.result.createObjectStore('novels'); }; r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); },
+  get:async function(id){ const db=await nvDB.open(); return new Promise(function(res,rej){ const q=db.transaction('novels').objectStore('novels').get(id); q.onsuccess=function(){res(q.result);}; q.onerror=function(){rej(q.error);}; }); },
+  put:async function(id,v){ const db=await nvDB.open(); return new Promise(function(res,rej){ const t=db.transaction('novels','readwrite'); t.objectStore('novels').put(v,id); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; }); },
+  del:async function(id){ const db=await nvDB.open(); return new Promise(function(res,rej){ const t=db.transaction('novels','readwrite'); t.objectStore('novels').delete(id); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; }); }
+};
+function novelList(){ return asArr(lsGet('worlds.novels', [])); }
+function novelMeta(id){ return novelList().find(function(x){return x.id===id;}); }
+function novelSaveMeta(nv){
+  const list = novelList().filter(function(x){return x.id!==nv.id;});
+  list.push({id:nv.id, title:nv.title, total:nv.total, done:nv.done});
+  lsSet('worlds.novels', list);
+}
+async function novelLoad(id){ if(NV_CACHE[id]) return NV_CACHE[id]; const nv = await nvDB.get(id); if(nv) NV_CACHE[id]=nv; return nv||null; }
+async function novelSave(nv){ NV_CACHE[nv.id]=nv; await nvDB.put(nv.id, nv); novelSaveMeta(nv); }
+
+/* --- epub reading: a zip of web pages, opened here without any library --- */
+async function unzipEpub(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let e = u8.length-22; while(e>=0 && dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error('This is not a valid .epub file.');
+  const n = dv.getUint16(e+10,true); let p = dv.getUint32(e+16,true); const files = {};
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const nlen=dv.getUint16(p+28,true), elen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true);
+    files[new TextDecoder().decode(u8.subarray(p+46,p+46+nlen))] = {method:dv.getUint16(p+10,true), csize:dv.getUint32(p+20,true), loff:dv.getUint32(p+42,true)};
+    p += 46+nlen+elen+clen;
+  }
+  return {
+    has:function(name){ return !!files[name]; },
+    read:async function(name){
+      const f = files[name]; if(!f) return null;
+      const nlen=dv.getUint16(f.loff+26,true), elen=dv.getUint16(f.loff+28,true), start=f.loff+30+nlen+elen;
+      const data = u8.subarray(start, start+f.csize);
+      if(f.method===0) return data;
+      if(f.method!==8) throw new Error('This epub uses an unsupported compression.');
+      if(typeof DecompressionStream==='undefined') throw new Error('This browser cannot open epub files (no unzip support).');
+      return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    }
+  };
+}
+function resolvePath(base, href){
+  href = decodeURIComponent(String(href).split('#')[0]);
+  const parts = (base+href).split('/'); const out = [];
+  parts.forEach(function(x){ if(x==='..') out.pop(); else if(x!=='.' && x!=='') out.push(x); });
+  return out.join('/');
+}
+function htmlToText(html){
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,nav').forEach(function(x){x.remove();});
+  const title = norm((doc.querySelector('h1,h2,h3')||{}).textContent||'');
+  const blocks = []; doc.body.querySelectorAll('p,h1,h2,h3,h4,li,blockquote,pre').forEach(function(el){
+    if(el.querySelector('p,li,blockquote')) return;
+    const t = norm(el.textContent); if(t) blocks.push(t);
+  });
+  const text = blocks.length ? blocks.join('\n') : norm(doc.body.textContent).replace(/\s{2,}/g,'\n');
+  return {title:title, text:text};
+}
+async function parseEpub(file){
+  const z = await unzipEpub(await file.arrayBuffer()); const td = new TextDecoder();
+  const cont = await z.read('META-INF/container.xml'); if(!cont) throw new Error('This epub has no container file.');
+  const cdoc = new DOMParser().parseFromString(td.decode(cont), 'application/xml');
+  const rf = cdoc.getElementsByTagNameNS('*','rootfile')[0]; if(!rf) throw new Error('This epub has no package file.');
+  const opfPath = rf.getAttribute('full-path');
+  const opf = new DOMParser().parseFromString(td.decode(await z.read(opfPath)), 'application/xml');
+  const base = opfPath.indexOf('/')>=0 ? opfPath.slice(0, opfPath.lastIndexOf('/')+1) : '';
+  const manifest = {}; Array.prototype.forEach.call(opf.getElementsByTagNameNS('*','item'), function(it){ manifest[it.getAttribute('id')] = {href:it.getAttribute('href'), type:it.getAttribute('media-type')||''}; });
+  const spine = Array.prototype.map.call(opf.getElementsByTagNameNS('*','itemref'), function(r){ return manifest[r.getAttribute('idref')]; }).filter(function(x){ return x && /html|xml/.test(x.type); });
+  const tEl = opf.getElementsByTagNameNS('*','title')[0];
+  const chapters = []; let pendingTitle = '';
+  for(let i=0;i<spine.length;i++){
+    const raw = await z.read(resolvePath(base, spine[i].href)); if(!raw) continue;
+    const t = htmlToText(td.decode(raw));
+    if(t.text.length < 400){ if(t.title) pendingTitle = t.title; continue; }
+    chapters.push({n:chapters.length+1, title:(t.title||pendingTitle||('Chapter '+(chapters.length+1))).slice(0,80), text:t.text}); pendingTitle='';
+  }
+  if(chapters.length<2) throw new Error('I could not find readable chapters in this epub.');
+  return {id:uid(), title:norm(tEl&&tEl.textContent).slice(0,100)||file.name.replace(/\.epub$/i,''), total:chapters.length, chapters:chapters, done:0, day:0, summaries:[], timeline:[], people:{}, places:{}, power:'', secrets:[]};
+}
+
+/* --- reading the novel into canon, a few chapters per AI call --- */
+const NOVEL_READ_RULES = 'You are a careful archivist. You read part of a novel so a game can replay its world. Use only what the text says; never invent. Plain everyday English. Reply with ONE JSON object: {"summary":string (about 120 words),"events":[{"ch":number,"text":string (one plain sentence: what happens),"gap_days":number (days since the previous event; 0 if the same day; 1 if unknown)}] (at most 10, in order, only events that matter to the plot),"people":[{"name":string,"role":string,"desc":string (30 words: looks, nature, goals),"voice":string (how they speak),"relations":string,"status":"alive|dead|unknown"}],"places":[{"name":string,"desc":string}],"power":string (rules of the power, magic or tech system revealed in these chapters, or empty),"ladder":[string] (the named levels, realms or ranks of the power system, lowest first, only if these chapters name them; otherwise empty),"needs_note":string (what the story says about whether strong characters still eat, sleep or age, or empty),"secrets":[string] (things the story reveals that some characters hide)}';
+function wc(t){ return String(t||'').split(/\s+/).length; }
+async function novelReadBatch(nv){
+  const start = nv.done; let end = start, words = 0, chars = 0;
+  while(end<nv.total){ const c = nv.chapters[end]; const w0 = wc(c.text); if(end>start && (words+w0>9000 || chars+c.text.length>52000)) break; words+=w0; chars+=c.text.length; end++; }
+  const body = nv.chapters.slice(start,end).map(function(c){ return '=== CHAPTER '+c.n+': '+c.title+' ===\n'+c.text.slice(0,52000); }).join('\n\n');
+  const ctx = 'STORY SO FAR (last parts): '+nv.summaries.slice(-3).map(function(s){return s.text;}).join(' | ')+'\nPEOPLE ALREADY KNOWN: '+Object.keys(nv.people).slice(0,60).join(', ');
+  const r = await askJSON(NOVEL_READ_RULES, ctx+'\n\nTEXT TO READ NOW (chapters '+(start+1)+' to '+end+'):\n'+body+'\n\nReply with the JSON object only.', 'architect');
+  nv.summaries.push({from:start+1, to:end, text:norm(r.summary).slice(0,900)});
+  asArr(r.events).slice(0,10).forEach(function(ev){
+    if(!ev || !norm(ev.text)) return;
+    const gap = Math.max(0, Math.min(3650, num(ev.gap_days)));
+    nv.day += (isNaN(gap)?1:gap);
+    nv.timeline.push({id:nv.timeline.length, ch:Math.max(start+1, Math.min(end, Math.round(num(ev.ch))||start+1)), text:norm(ev.text).slice(0,240), day:Math.round(nv.day*10)/10});
+  });
+  asArr(r.people).slice(0,30).forEach(function(p){
+    const nm = norm(p&&p.name); if(!nm) return;
+    const cur = nv.people[nm] || {name:nm, role:'', desc:'', voice:'', relations:'', status:'alive', first:start+1};
+    ['role','desc','voice','relations'].forEach(function(f){ const v=norm(p[f]); if(v) cur[f] = (f==='desc' && cur[f] && cur[f].indexOf(v)<0) ? (cur[f]+' '+v).slice(-320) : v.slice(0,320); });
+    const st = norm(p.status).toLowerCase(); if(st==='alive'||st==='dead') cur.status = st;
+    nv.people[nm] = cur;
+  });
+  asArr(r.places).slice(0,20).forEach(function(p){ const nm=norm(p&&p.name); if(!nm) return; nv.places[nm] = {name:nm, desc:norm(p.desc).slice(0,200)}; });
+  if(norm(r.power)) nv.power = (nv.power+' '+norm(r.power)).slice(-2600);
+  nv.ladder = nv.ladder||[]; asArr(r.ladder).map(norm).filter(Boolean).forEach(function(l){ if(nv.ladder.length<30 && !nv.ladder.some(function(x){return x.toLowerCase()===l.toLowerCase();})) nv.ladder.push(l.slice(0,60)); });
+  if(norm(r.needs_note)) nv.needsNote = ((nv.needsNote||'')+' '+norm(r.needs_note)).slice(-500);
+  asArr(r.secrets).slice(0,6).forEach(function(s){ s=norm(s); if(s && nv.secrets.length<40) nv.secrets.push(s.slice(0,200)); });
+  nv.done = end; await novelSave(nv); return nv;
+}
+async function novelEnsureTo(nv, chapter, onProgress){
+  let fails = 0;
+  while(nv.done < Math.min(nv.total, chapter) && !nv.stop){
+    try{ await novelReadBatch(nv); fails = 0; if(onProgress) onProgress(nv); await new Promise(function(r){setTimeout(r,1200);}); }
+    catch(e){ fails++; if(fails>=2 || (e && e.name==='AppErr' && /key|quota|limit/i.test(e.message||''))) throw e; await new Promise(function(r){setTimeout(r,4000);}); }
+  }
+}
+/* --- canon during play --- */
+function novelStartDay(nv, startCh){ const ev = nv.timeline.find(function(x){return x.ch>=startCh;}); return ev ? ev.day : 0; }
+function novelClock(w, nv){ if(w.novel.startDay==null) w.novel.startDay = novelStartDay(nv, w.novel.startCh); return w.novel.startDay + (w.elapsedDays||0); }
+function novelState(w, id){ return (w.novel.state||{})[id]; }
+function novelEvents(w, nv){
+  const clock = novelClock(w, nv);
+  const open = nv.timeline.filter(function(e){ return e.ch>=w.novel.startCh && !novelState(w,e.id); });
+  return {due:open.filter(function(e){return e.day<=clock+0.5;}).slice(0,4), next:open.filter(function(e){return e.day>clock+0.5;}).slice(0,6), clock:clock, open:open};
+}
+function canonBlock(w){
+  if(!w.novel) return '';
+  const nv = NV_CACHE[w.novel.id]; if(!nv) return '';
+  const ev = novelEvents(w, nv);
+  const changed = Object.keys(w.novel.state||{}).filter(function(k){ return typeof w.novel.state[k]==='object'; }).map(function(k){ const e=nv.timeline[+k]; return e ? '['+k+'] was: '+e.text+' -> now: '+w.novel.state[k].now : ''; }).filter(Boolean).slice(-8);
+  const txt = ev.due.concat(ev.next).map(function(e){return e.text;}).join(' ').toLowerCase();
+  const cast = Object.keys(nv.people).filter(function(n){ return txt.indexOf(n.toLowerCase())>=0 || n===w.novel.name; }).slice(0,8).map(function(n){ const p=nv.people[n]; return n+': '+p.desc+(p.voice?' | voice: '+p.voice:''); });
+  const fmt = function(e){ return '['+e.id+'] ch '+e.ch+': '+e.text; };
+  return '\n\nNOVEL MODE: this world IS the novel "'+nv.title+'". The canon is the default future. The hero is '+(w.novel.role==='existing'?'the character '+w.novel.name:'a side character, '+(w.novel.name||'new')+', who is not in the book')+'. The hero '+(w.novel.know?'REMEMBERS the novel (he knows canon events, including future ones, and may use that knowledge on purpose; the app does not tell him details he could not know)':'does NOT know the plot')+'.'
+    + '\nCANON DUE NOW (these happen this turn or very soon unless the player has prevented or changed them; write each as a scene in your own words, never copy the book): '+(ev.due.length?ev.due.map(fmt).join(' || '):'nothing is due; let ordinary life and the player\'s actions lead')
+    + '\nCANON UPCOMING (do not stage yet): '+(ev.next.map(fmt).join(' || ')||'none known yet')
+    + (changed.length?'\nCHANGED BY THE PLAYER SO FAR (later canon that depended on these must be rewritten naturally when it comes due): '+changed.join(' || '):'')
+    + (cast.length?'\nCAST FROM THE NOVEL (keep their canon voices and natures): '+cast.join(' || '):'')
+    + (nv.power?'\nPOWER SYSTEM (canon): '+nv.power.slice(-1500):'')
+    + '\nAdd to your JSON reply: "canon":{"done":[ids of canon events that really happened this turn],"changed":[{"id":number,"now":string (what happens instead, or "prevented")}]}. Only the player\'s actions may change canon; never change it for drama.';
+}
+function applyCanon(w, c){
+  if(!w.novel || !c || typeof c!=='object') return;
+  w.novel.state = w.novel.state||{};
+  asArr(c.done).forEach(function(id){ id=Math.round(num(id)); if(id>=0 && w.novel.state[id]==null) w.novel.state[id]='done'; });
+  asArr(c.changed).forEach(function(x){
+    const id = Math.round(num(x&&x.id)); const now = norm(x&&x.now); if(!(id>=0) || !now) return;
+    w.novel.state[id] = {now:now.slice(0,200)};
+    w.chronicle.push({n:w.turns.length, day:Math.round((w.elapsedDays||0)*10)/10, text:'Canon changed: event '+id+' is now "'+now.slice(0,120)+'"'});
+  });
+}
+async function novelEnsure(w){
+  if(!w.novel) return;
+  const nv = await novelLoad(w.novel.id);
+  if(!nv) throw new AppErr('The novel for this world is not on this device any more. Open New world, Play inside a novel, and add the same epub again.');
+  const ev = novelEvents(w, nv);
+  const needTo = Math.min(nv.total, Math.max(w.novel.startCh+10, (ev.open[5]||{ch:nv.done}).ch+6));
+  if(ev.open.length<8 && nv.done<nv.total){ setBusyText('Reading ahead in the novel…'); nv.stop=false; await novelEnsureTo(nv, Math.min(nv.total, nv.done+4)); }
+  else if(nv.done<needTo && nv.done<nv.total){ setBusyText('Reading ahead in the novel…'); nv.stop=false; await novelEnsureTo(nv, needTo); }
+}
+function novelBrief(b, nvm, nv){
+  if(!b.novel) return '';
+  const n = b.novel; const start = n.startCh||1;
+  const people = nv ? Object.keys(nv.people).slice(0,40).map(function(k){ const p=nv.people[k]; return k+' ('+(p.role||'')+'): '+p.desc.slice(0,110); }).join('\n') : '';
+  const places = nv ? Object.keys(nv.places).slice(0,25).map(function(k){return k+': '+nv.places[k].desc.slice(0,80);}).join('\n') : '';
+  const situ = nv ? nv.timeline.filter(function(e){return e.ch>=start;}).slice(0,6).map(function(e){return 'ch '+e.ch+': '+e.text;}).join(' | ') : '';
+  const hist = nv ? nv.summaries.filter(function(s){return s.from<=start;}).slice(-2).map(function(s){return s.text;}).join(' ') : '';
+  return 'NOVEL MODE (overrides genre guessing): the world is the novel "'+n.title+'". Build the whole world, bible, factions, figures, places and the progression ladder FROM THE CANON BELOW, with the novel\'s real names, rules and level names. Do not contradict canon. Choose the culture id that fits the novel. The story starts at chapter '+start+'.\n'
+    + 'THE HERO: '+(n.role==='existing' ? 'the novel\'s own character "'+n.name+'" (use their canon name, age, nature and situation).' : 'a NEW side character who is not in the book'+(n.name?' named "'+n.name+'"':'')+(n.desc?' ('+n.desc+')':'')+', born into or transmigrated into this world, placed somewhere believable at chapter '+start+'. Never one of the book\'s named people.')
+    + ' The hero '+(n.know?'remembers having read the novel (transmigration)':'does not know the plot')+'.\n'
+    + (hist?'STORY BEFORE THE START: '+hist+'\n':'') + (situ?'CANON SITUATION AT THE START: '+situ+'\n':'')
+    + (nv&&nv.power?'POWER SYSTEM (canon): '+nv.power.slice(-1800)+'\n':'')
+    + (nv&&nv.ladder&&nv.ladder.length?'CANON LEVELS (the progression ladder MUST be exactly these names in this order, and the hero starts at the level the story gives him): '+nv.ladder.join(' > ')+'\n':'')
+    + (nv&&nv.needsNote?'CANON ON NEEDS (eating, sleeping, ageing): '+nv.needsNote+'\n':'')
+    + (people?'CANON PEOPLE:\n'+people+'\n':'') + (places?'CANON PLACES:\n'+places+'\n':'');
+}
+/* --- new world screen: the novel box --- */
+function novelBox(d){
+  const box = h('div',{class:'body'});
+  const status = h('p',{class:'small muted',role:'status'});
+  let running = false;
+  const fi = h('input',{type:'file',accept:'.epub,application/epub+zip',hidden:true,on:{change:async function(){
+    const f = fi.files[0]; fi.value=''; if(!f) return;
+    status.textContent = 'Opening the epub…';
+    try{ const nv = await parseEpub(f); await novelSave(nv); d.novel = {id:nv.id, title:nv.title, startCh:1, role:'new', name:'', desc:'', know:true}; draw(); }
+    catch(e){ status.textContent = (e&&e.message)||'Could not open this file.'; }
+  }}});
+  const draw = function(){
+    const meta = d.novel ? novelMeta(d.novel.id) : null;
+    const kids = [h('p',{class:'muted small',text:'Use an epub you own. It is read once on this device into notes (summaries, a timeline of events, people, the power system). The book is never uploaded anywhere except the text sent to your own AI key for reading, and it is not included in backups. Reading a long book takes many AI calls; it can be paused and resumed.'}),
+      h('div',{class:'row'}, h('button',{class:'btn',type:'button',on:{click:function(){ fi.click(); }}},'Choose an .epub file'), fi)];
+    const lib = novelList().filter(function(x){ return !d.novel || x.id!==d.novel.id; });
+    if(lib.length) kids.push(h('div',{class:'field'}, h('label',{text:'Books already on this device'}), h('div',{class:'chips'}, lib.map(function(x){ return h('button',{class:'chip',type:'button',on:{click:function(){ d.novel={id:x.id,title:x.title,startCh:1,role:'new',name:'',desc:'',know:true}; draw(); }}}, x.title+' ('+x.done+'/'+x.total+')'); }))));
+    if(d.novel && meta){
+      const n = d.novel;
+      const chIn = h('input',{type:'text',inputmode:'numeric',id:'nvch',value:String(n.startCh),on:{change:function(){ n.startCh=Math.max(1,Math.min(meta.total,parseInt(chIn.value,10)||1)); chIn.value=String(n.startCh); draw(); }}});
+      const nameIn = h('input',{type:'text',id:'nvname',value:n.name,placeholder:n.role==='existing'?'Name of the character in the book':'Optional name for your new character',on:{input:function(){ n.name=nameIn.value; }}});
+      const descIn = h('textarea',{id:'nvdesc',rows:2,placeholder:'Optional: who you are in this world (born there, transmigrated, what you want).',on:{input:function(){ n.desc=descIn.value; }}}); descIn.value=n.desc||'';
+      kids.push(h('div',{class:'field'}, h('b',{text:n.title}), h('p',{class:'small',text:meta.total+' chapters found; '+meta.done+' read so far.'}),
+        h('label',{for:'nvch',text:'Start at chapter'}), chIn,
+        h('label',{text:'You are'}), h('div',{class:'seg',role:'radiogroup'}, [['new','A new side character'],['existing','A character from the book']].map(function(o){ return h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String(n.role===o[0]),on:{click:function(){ n.role=o[0]; draw(); }}}, o[1]); })),
+        h('label',{for:'nvname',text:n.role==='existing'?'Which character':'Name (optional)'}), nameIn, descIn,
+        h('label',{text:'Do you know the plot?'}), h('div',{class:'seg',role:'radiogroup'}, [[true,'Yes (I read the novel)'],[false,'No']].map(function(o){ return h('button',{class:'chip',type:'button',role:'radio','aria-pressed':String(!!n.know===o[0]),on:{click:function(){ n.know=o[0]; draw(); }}}, o[1]); }))));
+      const need = Math.min(meta.total, n.startCh+10);
+      kids.push(h('div',{class:'row'},
+        meta.done<need ? h('button',{class:'btn primary',type:'button',on:{click:async function(){
+          if(running) return; running=true; status.textContent='Reading…';
+          const nv = await novelLoad(n.id); nv.stop=false;
+          try{ await novelEnsureTo(nv, need, function(x){ status.textContent='Read '+x.done+' of '+x.total+' chapters…'; }); status.textContent = nv.done>=need ? 'Ready. Tap Begin below.' : 'Paused.'; }
+          catch(e){ status.textContent = 'Stopped: '+((e&&e.message)||'error')+' Tap again to resume.'; }
+          running=false; draw();
+        }}},'Read the book in ('+Math.ceil((need-meta.done)/5)+' AI calls or so)') : h('p',{class:'small',text:'Ready. The rest is read ahead while you play.'}),
+        h('button',{class:'btn',type:'button',on:{click:async function(){ const nv=NV_CACHE[n.id]; if(nv) nv.stop=true; }}},'Pause'),
+        armButton(h('button',{class:'btn quiet'}),'Remove this book','Tap again to remove',async function(){ await nvDB.del(n.id); delete NV_CACHE[n.id]; lsSet('worlds.novels', novelList().filter(function(x){return x.id!==n.id;})); d.novel=null; draw(); })));
+    }
+    kids.push(status);
+    box.replaceChildren(); kids.forEach(function(k){ addKids(box,k); });
+  };
+  draw();
+  return box;
+}
+
+/* ---------- Automatic backup (KEEPER.md section 4) ---------- */
+const BK = {dir:null, perm:'none', timer:null, busy:false, dirty:false};
+const BK_SUPPORTED = typeof window.showDirectoryPicker==='function';
+const idbKV = {
+  open:function(){ return new Promise(function(res,rej){ const r=indexedDB.open('atlas-backup',1); r.onupgradeneeded=function(){ r.result.createObjectStore('kv'); }; r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); },
+  get:async function(k){ const db=await idbKV.open(); return new Promise(function(res,rej){ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=function(){res(q.result);}; q.onerror=function(){rej(q.error);}; }); },
+  set:async function(k,v){ const db=await idbKV.open(); return new Promise(function(res,rej){ const t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; }); }
+};
+function b64enc(u8){ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+function b64dec(t){ const s=atob(t); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+async function deriveKey(pass, salt, usage){
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'}, km, {name:'AES-GCM',length:256}, false, [usage]);
+}
+async function encryptText(text, pass){
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pass, salt, 'encrypt');
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM',iv:iv}, key, new TextEncoder().encode(text));
+  return JSON.stringify({app:'worlds', encrypted:true, v:1, salt:b64enc(salt), iv:b64enc(iv), data:b64enc(new Uint8Array(ct))});
+}
+async function decryptText(obj, pass){
+  const key = await deriveKey(pass, b64dec(obj.salt), 'decrypt');
+  try{ const pt = await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(obj.iv)}, key, b64dec(obj.data)); return new TextDecoder().decode(pt); }
+  catch(e){ throw new Error('Wrong passphrase, or the file is damaged.'); }
+}
+async function bkWrite(dir, name, text){ const fh=await dir.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(text); await w.close(); }
+async function bkRead(dir, name){ try{ const fh=await dir.getFileHandle(name); const f=await fh.getFile(); return await f.text(); }catch(e){ return null; } }
+function errorLogText(){
+  return JSON.stringify({app:'Atlas', version:'5.2', savedAt:new Date().toISOString(), entries:asArr(G.feedback).filter(function(f){return f.kind==='auto'||f.kind==='error';}).slice(-60).map(function(f){ return {at:new Date(f.at).toISOString(), kind:f.kind, text:norm(f.text).slice(0,160), turn:f.turn}; })}, null, 1);
+}
+async function bkCheckPerm(ask){
+  if(!BK.dir){ BK.perm='none'; return false; }
+  try{
+    let p = await BK.dir.queryPermission({mode:'readwrite'});
+    if(p!=='granted' && ask) p = await BK.dir.requestPermission({mode:'readwrite'});
+    BK.perm = p; return p==='granted';
+  }catch(e){ BK.perm='none'; return false; }
+}
+async function runBackup(manual){
+  if(!BK.dir || BK.busy) return false;
+  if(!(await bkCheckPerm(!!manual))){ settings.backupErr = 'The app has no permission to write to the backup folder. Open Settings and tap Allow.'; saveSettings(); return false; }
+  BK.busy = true;
+  try{
+    let text = JSON.stringify({app:'worlds', kind:'review', version:BACKUP_VERSION, exportedAt:new Date().toISOString(), backup:buildBackup()});
+    if(settings.backupPass) text = await encryptText(text, settings.backupPass);
+    await bkWrite(BK.dir, 'atlas-backup.new.json', text);
+    const back = await bkRead(BK.dir, 'atlas-backup.new.json');
+    if(!back || back.length!==text.length || back.length<50) throw new Error('The new backup could not be read back. The old one was kept.');
+    const old = await bkRead(BK.dir, 'atlas-backup.json');
+    if(old && old.length>50) await bkWrite(BK.dir, 'atlas-backup.prev.json', old);
+    await bkWrite(BK.dir, 'atlas-backup.json', back);
+    await bkWrite(BK.dir, 'atlas-errors.json', errorLogText());
+    settings.lastBackupAt = Date.now(); settings.backupErr = ''; saveSettings();
+    G.turnsSinceExport = 0; G.lastExportAt = Date.now(); saveGlobal();
+    BK.dirty = false; BK.busy = false; return true;
+  }catch(e){
+    BK.busy = false; settings.backupErr = 'Backup failed: '+(e&&e.message||'unknown'); saveSettings();
+    logFeedback('error', settings.backupErr); return false;
+  }
+}
+function scheduleBackup(){ BK.dirty = true; if(!BK.dir) return; clearTimeout(BK.timer); BK.timer = setTimeout(function(){ runBackup(false); }, 20000); }
+async function chooseBackupFolder(){
+  try{
+    const dir = await window.showDirectoryPicker({mode:'readwrite'});
+    BK.dir = dir; await idbKV.set('dir', dir); await bkCheckPerm(true);
+    const ok = await runBackup(true);
+    toast(ok?'Backup folder set':'Folder chosen', ok?'Your backup was saved there.':(settings.backupErr||'Could not save yet.'));
+  }catch(e){ if(e && e.name!=='AbortError') toast('Could not choose the folder', String(e.message||e)); }
+  if(!P) render();
+}
+if(BK_SUPPORTED){ idbKV.get('dir').then(function(d){ if(d){ BK.dir=d; bkCheckPerm(false); } }).catch(function(){}); }
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden' && BK.dirty && BK.dir) runBackup(false); });
+window.addEventListener('error', function(e){ try{ logFeedback('error', 'Script error: '+norm(e.message).slice(0,140)); }catch(x){} });
+window.addEventListener('unhandledrejection', function(e){ try{ logFeedback('error', 'Unhandled: '+norm(e.reason&&e.reason.message||e.reason).slice(0,140)); }catch(x){} });
 
 /* ---------- Backup ---------- */
 function buildBackup(){
@@ -2020,11 +2363,23 @@ function exportAll(){
   toast('File created','This one file is your backup and also what you send to Claude for review.');
   if(UI.tab==='worlds') render();
 }
-function importFile(file, msgEl){
+function askPass(){
+  return new Promise(function(res){
+    const ip = h('input',{type:'password',id:'dpass',autocomplete:'off'});
+    let close; let done=false;
+    const go = h('button',{class:'btn primary',on:{click:function(){ done=true; const v=ip.value; close(); res(v); }}},'Open file');
+    close = openSheet('This backup is encrypted', [h('label',{for:'dpass',text:'Passphrase'}), ip, h('div',{class:'row'},go)]);
+    setTimeout(function(){ if(!done){} },0);
+  });
+}
+function importFile(file, msgEl, mode){
   const rd = new FileReader();
-  rd.onload = function(){
+  rd.onload = async function(){
     try{
-      const b = migrateBackup(JSON.parse(rd.result));
+      let raw = JSON.parse(rd.result);
+      if(raw && raw.encrypted){ const pass = (settings.backupPass && !raw._asked) ? settings.backupPass : await askPass(); raw = JSON.parse(await decryptText(raw, pass)); }
+      const b = migrateBackup(raw);
+      if(mode==='replace'){ index.forEach(function(e){lsDel(KEYS.world(e.id));}); index=[]; saveIndex(); }
       let added=0, replaced=0;
       b.worlds.forEach(function(w){
         const existing = loadWorld(w.id);
@@ -2246,6 +2601,7 @@ async function stage(w, key, label, make, check){
 }
 async function runDesign(change, keepFails){
   const w=P.w; setBusy(true);
+  if(w.brief && w.brief.novel){ try{ await novelLoad(w.brief.novel.id); }catch(e){} }
   P.thinking.textContent = change ? 'Redesigning the world…' : 'Designing the world…';
   try{
     if(change){ w.brief.changes = (w.brief.changes?w.brief.changes+'\n':'')+change; w.designParts = null; }
@@ -2394,6 +2750,7 @@ async function runTurn(action, opts){
   P.log.append(you); P.input.value=''; P.input.style.height='auto';
   setBusy(true);
   try{
+    if(w.novel) await novelEnsure(w);
     const sys = buildSystem();
     const before = snap(w);
     const partsOf = function(r){ return asArr(r.parts).filter(function(o){ return o && typeof o==='object' && norm(o.narration); }); };
@@ -2433,6 +2790,14 @@ async function runTurn(action, opts){
       X.thk = true; w.lintCount.thoughts = (w.lintCount.thoughts||0)+1;
       logFeedback('auto','Thoughts lint: the hero\'s thoughts praised himself. The turn was rewritten.',{action:action});
       X.fix = 'YOUR LAST REPLY HAD SELF-PRAISE IN THE THOUGHTS. Thoughts are his honest inner voice: doubts, plans, worries, plain observations. No flattery of himself. Rewrite with every other detail the same.';
+      reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,null,X)); ps = partsOf(reply);
+    }
+    const vg = vagueCount(joined(reply,ps));
+    w.vague = w.vague||{n:0,hits:0}; w.vague.n++;
+    if(vg.hits>=3 && !X.vag && !X.fix){
+      X.vag = true; w.lintCount.vague = (w.lintCount.vague||0)+1; w.vague.hits++;
+      logFeedback('auto','Vague-writing lint: '+vg.words.join(', ')+'. The turn was rewritten.',{action:action});
+      X.fix = 'YOUR LAST REPLY WAS VAGUE (phrases like: '+vg.words.join(', ')+'). Rewrite every part with concrete things: named people, real objects, numbers, sounds, smells, what each person actually says in quotation marks. Same events, same outcomes.';
       reply = await askJSON(sys, turnPrompt(w,action,rolls,evt,null,X)); ps = partsOf(reply);
     }
     if(!ps.length && !norm(reply.narration)) throw new AppErr('The AI reply had no story text. Tap Retry.');
@@ -2485,6 +2850,7 @@ async function runTurn(action, opts){
     const phaseNow = w.phase;
     const condBefore = {cond: w.character.condition.map(function(x){return x.text;})};
     const out = applyUpdate(w, reply, {opening:false, checks:checks});
+    if(w.novel) applyCanon(w, reply.canon);
     if(reply.twist===true) w.lastTwist = w.turns.length;
     updateTension(w, checks, out.days, condBefore, evt?4:0);
     const unreached = free ? [] : parts.slice(ps.length);
@@ -2616,7 +2982,7 @@ function showStatus(){
   const w=P.w, c=w.character;
   const body = h('div',{});
   const tabs = h('div',{class:'tabs',role:'tablist'});
-  const names = [['Me','Me'],['Now','Now'],['Around','Around'],['Menu','More']];
+  const names = [['Me','Me'],['Now','Nearby'],['Around','World'],['Menu','More']];
   const sec = function(title, kids, open){ return (kids && (!Array.isArray(kids) || kids.length)) ? dsec(title, kids, '', !!open) : null; };
   const ul = function(a){ return h('ul',{class:'plain'}, a.map(function(x){return h('li',{text:x});})); };
   const abil = Object.keys(c.abilities);
@@ -2713,6 +3079,15 @@ async function growWorld(w){
   }catch(e){ /* background work: never bother the player */ }
 }
 /* planner: the code scores what the hero would plausibly do next, the AI only narrates it */
+const VAGUE_RX = /\b(something|somehow|somewhere|someone|a sense of|a wave of|a mix of|time passed|time went by|hours passed|days passed|in the end|little by little|before long|a feeling of|an air of|for a while|and so on|all sorts of|a lot of things|various)\b/gi;
+function vagueCount(t){ const m = String(t||'').match(VAGUE_RX)||[]; const per = Math.max(1, wc(t)/200); const words = Array.from(new Set(m.map(function(x){return x.toLowerCase();}))); return {hits:Math.round(m.length/per), words:words.slice(0,6)}; }
+function dutiesBlock(w){
+  const d=[]; const c=w.character;
+  Object.keys(w.needs||{}).forEach(function(k){ const n=w.needs[k]; const nd=needDays(w,k,n.days); if(nd>0 && n.acc>=nd*0.5) d.push('he sees to his need of '+k+' when it fits the scene'); else if(nd<=0) d.push('he no longer needs '+k+' (world rule), so do not make him'); });
+  const pr = (w.projects||[]).filter(function(x){return x.at<x.stages;})[0]; if(pr) d.push('some of his time goes to his project "'+pr.name+'"');
+  if(w.habits&&w.habits.length) d.push('his habit: '+w.habits[w.turns.length%w.habits.length]);
+  return d.length ? '\n\nALSO IN PARALLEL (he does these on his own, as part of life, woven in briefly; the player never has to ask): '+d.slice(0,4).join('; ') : '';
+}
 function planAgenda(w){
   const c = w.character, picks = [];
   const sev = overallCondition(w);
@@ -2823,7 +3198,6 @@ function showMenu(){
     item('Journal (what happened)', showJournal),
     item('Start again with this setup (new dice)', function(){ const b=w.brief||{}; closePlayInternal(); startNew({genres:w.genres.slice(), world:b.world||'', character:b.character||'', tone:b.tone||'', align:b.alignment||'', rels:b.relationships||'', start:b.start||'', avoid:b.avoid||'', diff:w.diffChosen?w.difficulty:'dice', carry:true}); }),
     item('Text size: '+sizeName[settings.textSize]+' (tap to change)', function(){ settings.textSize = sizes[(sizes.indexOf(settings.textSize)+1)%3]; saveSettings(); applyLook(); }),
-    item('Report a problem or idea', function(){ openFeedbackSheet(true); }),
     item('Copy a summary for a chat', async function(){ const t=chatSummary(w); if(await copyText(t)) toast('Summary copied','Paste it into a chat to discuss this world.'); else showTextSheet('Summary',t); }),
     item('Export this world as a file', function(){ download('atlas-world-'+slug(w.title)+'-'+today()+'.json', JSON.stringify({app:'worlds',version:BACKUP_VERSION,kind:'world',exportedAt:new Date().toISOString(),world:w})); }),
     w.ended ? null : endBtn,

@@ -48,3 +48,14 @@ Prose quality depends on the model. Studies behind these choices were small. Not
 - Rule registry (rule: number it targets): dice cap: checksPerTurn; dialogue lint: quotePct; thoughts lint: fixes.thoughts; orders binding: ignoredPartsPct; habits: habitsFormed; sync: sync.*.
 - Frozen list: saves under `worlds.*`, file name `worlds.html`, old backup import, dice shown before the AI replies, Days control, interactables with Close, export and report box, offline use, key never exported.
 - Regression test: `tests/e2e.py` (fake AI, headless browser).
+
+## v5.2 (26 Dec): Ideal, three parts, novel mode, depth
+- Ideal: a playable world of anything I choose (fantasy to real life, or a novel I own), where the hero, the world and its people each live by their own logic, so what I do changes a world that keeps going on its own, and every scene reads with the depth of a real novel.
+- Three parts, each in three: Hero (body, mind, standing), World (setting, people, events), Interactables (people, places and things, projects and threads). Status tabs: Me / Nearby / World / More.
+- Novel mode: epub read into canon on this device (summaries, timeline with days, people with voices, places, power ladder, needs note); canon clock; due events staged, changes recorded; not in backups.
+- Needs by level (`need_rules`): a strong cultivator can stop eating or sleeping when the world or novel says so.
+- Plan before write: each part carries a short `plan` (goal, obstacle, subtext, 3 concrete details) before the narration; vague-writing lint (one rewrite, counted in fixes.vague).
+- Parallel life: `dutiesBlock` weaves needs, projects and habits into scenes without the player typing them.
+- Backup: automatic folder backup on desktop with verify, one previous copy, optional passphrase; file backup plus reminder on phones; no report box, automatic error log.
+- Real world genre with `real_facts`; people have fear, secret, doing; viewpoint setting (hero or wide).
+- Tests: `tests/e2e.py`, `tests/novel.py` (fake epub).

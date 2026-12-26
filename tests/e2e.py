@@ -112,9 +112,9 @@ with sync_playwright() as p:
     print('strip visible:', pg.locator('.strip').is_visible(), pg.inner_text('.strip') if pg.locator('.strip').is_visible() else '')
     pg.click('button:has-text("Status")'); pg.wait_for_selector('.sheet')
     now=pg.inner_text('.sheet'); print('NOW TAB:', now.replace('\n',' | ')[:500])
-    for t in ['Now','Around','More']:
+    for t in ['Nearby','World','More']:
         pg.click(f'.sheet .chip:has-text("{t}")'); print(t,'->',pg.inner_text('.sheet').replace('\n',' | ')[40:260])
-    pg.click('.sheet .chip:has-text("Around")'); w=pg.inner_text('.sheet'); print('World shows hidden Ember Court?', 'Ember Court' in w, '| Fort Cinder known:', 'Fort Cinder' in w)
+    pg.click('.sheet .chip:has-text("World")'); w=pg.inner_text('.sheet'); print('World shows hidden Ember Court?', 'Ember Court' in w, '| Fort Cinder known:', 'Fort Cinder' in w)
     pg.screenshot(path='p_world.png')
     pg.click('.sheet .chip:has-text("Me")'); pg.screenshot(path='p_now.png')
     pg.click('.sheet button:has-text("Close")')
@@ -167,7 +167,7 @@ with sync_playwright() as p:
     s=pg.inner_text('main'); print('settings: proposed section', 'Suggested rules' in s, '| notes approved list empty:', 'Approved rules' not in s, '| version', re.findall(r'version [\d.]+',s))
     ex=pg.evaluate("JSON.parse(localStorage.getItem('worlds.global')).proposed.map(x=>x.text)"); print('proposed after migration:', ex)
     # export has metrics
-    with pg.expect_download() as d: pg.click('button:has-text("Export everything")')
+    with pg.expect_download() as d: pg.click('button:has-text("Save a backup file")')
     path=d.value.path(); data=json.load(open(path)); m=data['feedback']['worlds'][-1]['metrics']; print('METRICS', m); print('key leaked:', 'geminiKey' in json.dumps(data))
     # import old files
     base='/tmp/claude-0/-home-claude/934378a7-3e0c-5772-bd15-95f9eac6ec1c/'
